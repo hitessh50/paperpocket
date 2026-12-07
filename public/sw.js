@@ -1,50 +1,27 @@
 /* PaperPocket service worker
  *
- *  - App shell: every page route is cached (network-first) so the app opens offline.
- *  - Static assets (/_next/static, /pdfjs, icons, fonts): cache-first (they are immutable).
- *  - PDFs and notes are NOT cached here: they live in IndexedDB (see src/lib/db/local.ts).
+ *  - Installs instantly and downloads nothing up front, so it never competes
+ *    with what you're tapping on a slow connection.
+ *  - Pages: network-first, cached as you visit them, so the app opens offline.
+ *  - Static assets (/_next/static, /pdfjs, icons, fonts): cache-first (immutable).
+ *  - Once the app is idle, the page asks for a gentle "warm-up": the remaining
+ *    pages are fetched one at a time so they open offline too.
+ *  - Each deploy registers /sw.js?v=<build>, which makes a fresh worker with
+ *    its own caches; the old caches are deleted when it takes over.
+ *  - PDFs and notes are NOT cached here: they live in IndexedDB.
  *  - Share target: Android "Share → PaperPocket" posts here; shared PDF files are
  *    parked in Cache Storage and picked up by /add.
  */
-const VERSION = "pp-v1";
+const BUILD = new URL(self.location.href).searchParams.get("v") || "dev";
+const VERSION = `pp-${BUILD}`;
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 const SHARE = "pp-share";
 
 const PAGES = ["/", "/library", "/add", "/notes", "/search", "/settings", "/paper", "/read"];
-const STATIC = [
-  "/manifest.webmanifest",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/favicon-48.png",
-  "/pdfjs/pdf.worker.min.mjs",
-];
 
-async function precache() {
-  const shell = await caches.open(SHELL);
-  const assets = await caches.open(ASSETS);
-  await Promise.all(STATIC.map((u) => assets.add(u).catch(() => {})));
-  // Cache each page plus the JS/CSS chunks it references, so pages never
-  // visited online still open offline.
-  const chunkUrls = new Set();
-  await Promise.all(
-    PAGES.map(async (p) => {
-      try {
-        const res = await fetch(p, { credentials: "same-origin" });
-        if (!res.ok) return;
-        const html = await res.clone().text();
-        await shell.put(p, res);
-        for (const m of html.matchAll(/\/_next\/static\/[^"'\s)\\]+/g)) chunkUrls.add(m[0]);
-      } catch {
-        /* offline during install: runtime caching fills in later */
-      }
-    }),
-  );
-  await Promise.all([...chunkUrls].map((u) => assets.add(u).catch(() => {})));
-}
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(precache().then(() => self.skipWaiting()));
+self.addEventListener("install", () => {
+  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
@@ -52,11 +29,42 @@ self.addEventListener("activate", (event) => {
     (async () => {
       const keys = await caches.keys();
       await Promise.all(
-        keys.filter((k) => k.startsWith("pp-") && !k.startsWith(VERSION) && k !== SHARE).map((k) => caches.delete(k)),
+        keys.filter((k) => k.startsWith("pp-") && !k.startsWith(`${VERSION}-`) && k !== SHARE).map((k) => caches.delete(k)),
       );
       await self.clients.claim();
     })(),
   );
+});
+
+let warming = false;
+/** Fetch the pages you haven't visited yet (and their chunks), one request at a time. */
+async function warm() {
+  if (warming) return;
+  warming = true;
+  try {
+    const shell = await caches.open(SHELL);
+    const assets = await caches.open(ASSETS);
+    for (const p of PAGES) {
+      if (await shell.match(p)) continue;
+      const res = await fetch(p, { credentials: "same-origin" });
+      if (!res.ok) continue;
+      const html = await res.clone().text();
+      await shell.put(p, res);
+      for (const m of html.matchAll(/\/_next\/static\/[^"'\s)\\]+/g)) {
+        if (await assets.match(m[0])) continue;
+        const r = await fetch(m[0]);
+        if (r.ok) await assets.put(m[0], r);
+      }
+    }
+  } catch {
+    /* offline or slow: try again next time */
+  } finally {
+    warming = false;
+  }
+}
+
+self.addEventListener("message", (event) => {
+  if (event.data === "warm") event.waitUntil(warm());
 });
 
 function isStaticAsset(url) {
@@ -80,24 +88,31 @@ async function cacheFirst(request) {
 
 async function networkFirstPage(request, url) {
   const cache = await caches.open(SHELL);
-  try {
-    const res = await Promise.race([
-      fetch(request),
-      new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000)),
-    ]);
+  const network = fetch(request).then((res) => {
     if (res.ok && res.type === "basic") cache.put(url.pathname, res.clone());
     return res;
+  });
+  // Pages read their ids from the query string, so the cached shell for the
+  // pathname works for any paper.
+  const cached = () => cache.match(url.pathname);
+  try {
+    // Fresh page if the network answers within 4 s…
+    return await Promise.race([network, new Promise((_, rej) => setTimeout(() => rej(new Error("slow")), 4000))]);
   } catch {
-    // Pages read their ids from the query string, so the cached shell for
-    // the pathname works for any paper.
-    return (
-      (await cache.match(url.pathname)) ||
-      (await cache.match("/")) ||
-      new Response("<h1>Offline</h1><p>Open the app once while online to enable offline use.</p>", {
-        headers: { "Content-Type": "text/html" },
-        status: 503,
-      })
-    );
+    // …otherwise the saved copy, if there is one; if not, keep waiting for the network.
+    const hit = await cached();
+    if (hit) return hit;
+    try {
+      return await network;
+    } catch {
+      return (
+        (await cache.match("/")) ||
+        new Response("<h1>Offline</h1><p>Open the app once while online to enable offline use.</p>", {
+          headers: { "Content-Type": "text/html" },
+          status: 503,
+        })
+      );
+    }
   }
 }
 

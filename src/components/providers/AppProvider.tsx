@@ -6,6 +6,7 @@ import { LOCAL_USER_ID, openDb } from "@/lib/db/local";
 import { supabase } from "@/lib/supabase/client";
 import { startSync } from "@/lib/sync/engine";
 import { applyTheme } from "@/lib/theme";
+import { setUpServiceWorker } from "@/lib/pwa/register";
 import { SignIn } from "@/components/layout/SignIn";
 import { Spinner } from "@/components/ui/misc";
 
@@ -48,9 +49,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // Ask the browser to keep our IndexedDB data (PDFs, notes) from eviction.
     void navigator.storage?.persist?.().catch(() => {});
 
-    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch((e) => console.warn("SW failed", e));
-    }
+    setUpServiceWorker();
 
     if (!CLOUD_ENABLED) {
       // IndexedDB only exists in the browser, so the library opens after mount.

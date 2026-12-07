@@ -41,6 +41,18 @@ try {
   await page.waitForSelector(".pdf-page canvas", { timeout: 30000 });
   await sleep(2500); // let text extraction finish
 
+  // The worker fetches unvisited pages once the app has been idle ~20 s.
+  const warmed = await page
+    .waitForFunction(
+      async () => {
+        for (const k of await caches.keys()) if (k.endsWith("-shell") && (await (await caches.open(k)).match("/library"))) return true;
+        return false;
+      },
+      { timeout: 90000, polling: 1000 },
+    )
+    .then(() => true, () => false);
+  check("idle warm-up cached pages not yet visited", warmed);
+
   // ---- go offline ----
   await page.setOfflineMode(true);
   await page.goto(base, { waitUntil: "domcontentloaded" });

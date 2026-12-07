@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
+/** Identifies this deploy; the service worker uses it to replace old caches. */
+const BUILD_ID = (process.env.VERCEL_GIT_COMMIT_SHA || Date.now().toString(36)).slice(0, 12);
+
 const nextConfig: NextConfig = {
   devIndicators: false,
+  env: { NEXT_PUBLIC_BUILD_ID: BUILD_ID },
   turbopack: {
     rules: {
       "*.css": {

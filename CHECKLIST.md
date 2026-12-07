@@ -103,3 +103,12 @@ scripts (`scripts/e2e*.mjs`), or the SQL/RLS test run against PostgreSQL (PGlite
 - ✅ Gentle backup reminder on Home (2 days after first paper, then every 14 days; "Later" = 1 week)
 - ✅ Tests: `tests/cite.test.ts`, `tests/days.test.ts`, `scripts/e2e-features.mjs` (22 checks)
 - ⏳ Reading diary isn't synced to Supabase (cloud mode off); it is included in backups
+
+## Navigation reliability on phones (Dec 2026)
+- ✅ Service worker installs instantly and downloads nothing up front (it used to fetch every page plus the 1.3 MB PDF engine at once, which starved taps on slow connections)
+- ✅ Unvisited pages are fetched for offline use one at a time, only after ~20 s idle, and never on data-saver / 2G
+- ✅ Worker versioned per deploy (`/sw.js?v=<build>`); old caches deleted on update; phones on the old worker upgrade cleanly
+- ✅ A slow page fetch never shows a false "Offline" page; it waits for the network when nothing is saved
+- ✅ Tapping a tab lights it up instantly with a loading bar; if the screen hasn't arrived in 6 s, it does a full page load
+- ✅ Missing-code errors after an update reload the app once (no loops)
+- ✅ Tests: `scripts/e2e-nav.mjs` (10 checks incl. slow network and stuck navigation), `scripts/e2e-offline.mjs` updated for idle warm-up
