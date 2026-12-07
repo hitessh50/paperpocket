@@ -8,6 +8,9 @@ import { greeting, relativeDate, snippet } from "@/lib/format";
 import { routes } from "@/lib/nav";
 import { ContinueCard } from "@/components/library/PaperCard";
 import { Shelf } from "@/components/home/Shelf";
+import { ReadingHeatmap } from "@/components/activity/ReadingHeatmap";
+import { BackupNudge } from "@/components/home/BackupNudge";
+import { Resurface } from "@/components/home/Resurface";
 import { Logo } from "@/components/layout/Logo";
 import { EmptyState, SectionHeader, Spinner } from "@/components/ui/misc";
 
@@ -88,10 +91,17 @@ export default function HomePage() {
           >
             Save a paper from a PDF, a DOI, an arXiv link or any paper page. It will wait here until you have a quiet
             moment to read.
+            <span className="mt-3 block text-[13px] text-ink-3">
+              Have a backup?{" "}
+              <Link href={routes.settings} className="text-accent underline-offset-2 hover:underline">
+                Restore it in Settings
+              </Link>
+            </span>
           </EmptyState>
         </div>
       ) : (
         <div className="space-y-10">
+          <BackupNudge papers={papers!} />
           {sections.hero ? (
             <ContinueCard paper={sections.hero} />
           ) : (
@@ -106,9 +116,13 @@ export default function HomePage() {
             )
           )}
 
+          <ReadingHeatmap />
+
           <Shelf title="Currently reading" papers={sections.reading} href={`${routes.library}?status=reading`} />
           <Shelf title="Reading queue" papers={sections.queue} href={`${routes.library}?status=queue`} />
           <Shelf title="Recently added" papers={sections.recent} href={routes.library} />
+
+          <Resurface highlights={highlights ?? []} papers={papers!} />
 
           <section className="animate-fade-up">
             <SectionHeader

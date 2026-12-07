@@ -92,3 +92,14 @@ scripts (`scripts/e2e*.mjs`), or the SQL/RLS test run against PostgreSQL (PGlite
 - ⬜ OCR for scanned PDFs
 - ⬜ Native Android wrapper (the data layer is framework-independent; Capacitor/TWA are natural next steps)
 - ⬜ Realtime sync (currently: on launch/focus/reconnect/edit + every 60 s)
+
+## Reading activity, backup & citations (Dec 2026)
+- ✅ Reading diary: active reading time per day per paper (counts only while the reader is on screen and you've touched/scrolled in the last 2 min; saved every 15 s)
+- ✅ GitHub-style "Your reading" calendar on Home (53 weeks, tap a day for minutes, papers and thoughts written); this-week and this-year totals; no streaks
+- ✅ Total reading time on each paper's page
+- ✅ Cite: APA and BibTeX from the paper's real details, missing fields left out and flagged
+- ✅ "From your highlights": one past highlight resurfaced each day on Home
+- ✅ Full backup to one `.paperpocket` file (PDFs, notes, highlights, folders, reading history) and restore (merges, never overwrites newer data, safe to repeat)
+- ✅ Gentle backup reminder on Home (2 days after first paper, then every 14 days; "Later" = 1 week)
+- ✅ Tests: `tests/cite.test.ts`, `tests/days.test.ts`, `scripts/e2e-features.mjs` (22 checks)
+- ⏳ Reading diary isn't synced to Supabase (cloud mode off); it is included in backups

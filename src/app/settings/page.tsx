@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { Cloud, Download, FileText, HardDrive, LogOut, RefreshCw, Upload } from "lucide-react";
+import { Cloud, FileText, HardDrive, LogOut, RefreshCw, Upload } from "lucide-react";
 import { APP_NAME, CLOUD_ENABLED } from "@/lib/config";
 import { cachedFilesSummary, clearCachedPdfs } from "@/lib/data/files";
-import { exportJson, exportMarkdown } from "@/lib/data/export";
+import { exportMarkdown } from "@/lib/data/export";
+import { BackupControls } from "@/components/settings/BackupControls";
 import { importLocalLibrary, localLibrarySize } from "@/lib/data/migrate";
 import { usePendingOutbox } from "@/lib/data/hooks";
 import { formatBytes, relativeDate } from "@/lib/format";
@@ -155,16 +156,15 @@ export default function SettingsPage() {
         )}
       </Section>
 
-      <Section title="Your data">
-        <p className="mb-4 text-sm text-ink-2">Take your thinking with you. Exports never include anyone else&apos;s data.</p>
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={() => void exportMarkdown()}>
-            <FileText size={14} /> Notes as Markdown
-          </Button>
-          <Button size="sm" onClick={() => void exportJson()}>
-            <Download size={14} /> Full backup (JSON)
-          </Button>
-        </div>
+      <Section title="Backup">
+        <BackupControls />
+      </Section>
+
+      <Section title="Export">
+        <p className="mb-4 text-sm text-ink-2">All your notes, thoughts, highlights and AI answers as one readable file.</p>
+        <Button size="sm" onClick={() => void exportMarkdown()}>
+          <FileText size={14} /> Notes as Markdown
+        </Button>
       </Section>
 
       <p className="pt-4 text-center text-[12px] text-ink-3">

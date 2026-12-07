@@ -13,6 +13,14 @@ import type {
   Tag,
 } from "../types";
 
+/** One day's active reading time on one paper. `date` is the local calendar day, YYYY-MM-DD. */
+export interface ActivityRow {
+  date: string;
+  paper_id: string;
+  seconds: number;
+  updated_at: string;
+}
+
 /**
  * On-device database (IndexedDB via Dexie).
  *
@@ -37,6 +45,8 @@ export class PaperPocketDB extends Dexie {
   meta!: Table<{ key: string; value: unknown }, string>;
   /** First-page cover images, made on this device (never synced; cheap to remake). */
   thumbs!: Table<{ paper_id: string; data_url: string; made_at: string }, string>;
+  /** Seconds of active reading per day per paper (this device's diary; not synced). */
+  activity!: Table<ActivityRow, [string, string]>;
 
   constructor(name: string) {
     super(name);
@@ -55,6 +65,7 @@ export class PaperPocketDB extends Dexie {
       meta: "key",
     });
     this.version(2).stores({ thumbs: "paper_id" });
+    this.version(3).stores({ activity: "[date+paper_id], date, paper_id" });
   }
 }
 

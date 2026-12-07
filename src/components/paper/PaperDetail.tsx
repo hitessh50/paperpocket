@@ -11,6 +11,7 @@ import {
   FolderOpen,
   MoreHorizontal,
   PenLine,
+  Quote,
   Plus,
   Sparkles,
   Star,
@@ -44,6 +45,9 @@ import { CollectionPicker } from "./CollectionPicker";
 import { AskAiSheet } from "@/components/ai/AskAiSheet";
 import { MetadataForm, splitAuthors, splitKeywords, type MetadataDraft } from "./MetadataForm";
 import { TagEditor } from "./TagEditor";
+import { CiteSheet } from "./CiteSheet";
+import { usePaperReadingSeconds } from "@/lib/data/hooks";
+import { formatMinutes } from "@/lib/activity/days";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Menu } from "@/components/ui/Menu";
 import { EmptyState, ProgressBar, Spinner } from "@/components/ui/misc";
@@ -71,6 +75,8 @@ export function PaperDetail({ id }: { id: string }) {
   const [hlId, setHlId] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [askOpen, setAskOpen] = useState(false);
+  const [citeOpen, setCiteOpen] = useState(false);
+  const readSeconds = usePaperReadingSeconds(id);
   const fileRef = useRef<HTMLInputElement>(null);
 
   if (paper === undefined) {
@@ -166,6 +172,7 @@ export function PaperDetail({ id }: { id: string }) {
                   }),
               },
               { label: "Put in folders", icon: <FolderOpen size={16} />, onSelect: () => setColOpen(true) },
+              { label: "Cite", icon: <Quote size={16} />, onSelect: () => setCiteOpen(true) },
               ...(paper.pdf_storage_path
                 ? hasPdf
                   ? []
@@ -271,6 +278,7 @@ export function PaperDetail({ id }: { id: string }) {
         <p className="mt-3 text-[12px] text-ink-3">
           Added {relativeDate(paper.created_at).toLowerCase()}
           {paper.last_opened_at && ` · opened ${relativeDate(paper.last_opened_at).toLowerCase()}`}
+          {readSeconds && readSeconds >= 60 ? ` · read for ${formatMinutes(readSeconds / 60)}` : ""}
           {paper.page_count ? ` · ${paper.page_count} pages` : ""}
           {paper.file_size ? ` · ${formatBytes(paper.file_size)}` : ""}
           {paper.pdf_storage_path && hasPdf === false && " · not downloaded on this device"}
@@ -404,6 +412,8 @@ export function PaperDetail({ id }: { id: string }) {
       >
         {editing && <MetadataForm value={editing} onChange={setEditing} />}
       </Sheet>
+
+      <CiteSheet paper={paper} open={citeOpen} onClose={() => setCiteOpen(false)} />
 
       <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Delete this paper?" size="sm"
         footer={

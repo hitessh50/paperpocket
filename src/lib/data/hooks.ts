@@ -8,6 +8,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../db/local";
 import type { Bookmark, Collection, Highlight, Note, Paper, Tag } from "../types";
 import { alive } from "./write";
+import { dayKey } from "../activity/days";
 
 const byDesc = <T,>(key: (x: T) => string | null | undefined) => (a: T, b: T) =>
   (key(b) ?? "").localeCompare(key(a) ?? "");
@@ -159,4 +160,48 @@ export function useThumb(paperId: string): string | null {
     return null;
   }, [paperId]);
   return res ?? null;
+}
+
+export interface DayActivity {
+  seconds: number;
+  papers: string[];
+  /** Notes and highlights created that day. */
+  wrote: number;
+}
+
+/** date (YYYY-MM-DD, local) → what you read and wrote that day. */
+export function useDailyActivity(): Map<string, DayActivity> | undefined {
+  return useLiveQuery(async () => {
+    const d = db();
+    const map = new Map<string, DayActivity>();
+    const get = (k: string) => {
+      let v = map.get(k);
+      if (!v) map.set(k, (v = { seconds: 0, papers: [], wrote: 0 }));
+      return v;
+    };
+    for (const r of await d.activity.toArray()) {
+      const v = get(r.date);
+      v.seconds += r.seconds;
+      if (!v.papers.includes(r.paper_id)) v.papers.push(r.paper_id);
+    }
+    const local = (iso: string) => dayKey(new Date(iso));
+    for (const n of (await d.notes.toArray()).filter(alive)) {
+      if (n.note_type === "paper" || n.note_type === "ai") continue; // notebook edits & pasted AI aren't "thoughts written"
+      get(local(n.created_at)).wrote++;
+    }
+    for (const h of (await d.highlights.toArray()).filter(alive)) get(local(h.created_at)).wrote++;
+    return map;
+  }, []);
+}
+
+/** Total active reading seconds on one paper, across all days. */
+export function usePaperReadingSeconds(paperId: string): number | undefined {
+  return useLiveQuery(
+    async () => (await db().activity.where("paper_id").equals(paperId).toArray()).reduce((s, r) => s + r.seconds, 0),
+    [paperId],
+  );
+}
+
+export function useMeta<T = unknown>(key: string): T | null | undefined {
+  return useLiveQuery(async () => ((await db().meta.get(key))?.value as T | undefined) ?? null, [key]);
 }

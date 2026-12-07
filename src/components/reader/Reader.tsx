@@ -19,6 +19,7 @@ import { getPdfBlob } from "@/lib/data/files";
 import { createHighlight } from "@/lib/data/highlights";
 import { useBookmarks, useHighlights, useNotesForPaper, usePaper } from "@/lib/data/hooks";
 import { markOpened, saveProgress, setStatus } from "@/lib/data/papers";
+import { startReadingTimer } from "@/lib/activity/track";
 import { routes } from "@/lib/nav";
 import { ensurePaperText } from "@/lib/pdf/indexer";
 import { closePdf, openPdf, type PDFDocumentProxy } from "@/lib/pdf/pdfjs";
@@ -168,6 +169,12 @@ export function Reader({ id, startPage, highlightId }: { id: string; startPage: 
       flushProgress();
     };
   }, [flushProgress]);
+
+  // Count active reading time for the "Your reading" calendar.
+  useEffect(() => {
+    if (!doc) return;
+    return startReadingTimer(id);
+  }, [doc, id]);
 
   const onScrollDir = useCallback((d: "up" | "down") => setChrome(d === "up"), []);
   const onTap = useCallback(() => setChrome((c) => !c), []);
