@@ -109,10 +109,12 @@ export interface PaperTag extends SyncedRow {
   tag_id: string;
 }
 
+/** A folder ("collection" in the database). Folders can nest via parent_id. */
 export interface Collection extends SyncedRow {
   id: string;
   name: string;
   description: string | null;
+  parent_id?: string | null;
 }
 
 export interface CollectionPaper extends SyncedRow {

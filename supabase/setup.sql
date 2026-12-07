@@ -1,5 +1,5 @@
 -- PaperPocket: complete database setup. Paste all of this into Supabase → SQL Editor → Run.
--- Generated from supabase/migrations/0001-0003. Safe to run more than once.
+-- Generated from supabase/migrations/. Safe to run more than once.
 
 -- ===== supabase/migrations/0001_init.sql =====
 -- PaperPocket schema
@@ -428,3 +428,9 @@ create policy "notes are private" on public.notes
     and (paper_id is null or public.owns_paper(paper_id))
     and (highlight_id is null or public.owns_highlight(highlight_id))
   );
+
+-- ===== supabase/migrations/0004_nested_folders.sql =====
+-- Folders inside folders: collections get an optional parent.
+alter table public.collections
+  add column if not exists parent_id uuid references public.collections(id) on delete set null;
+create index if not exists collections_parent_idx on public.collections(parent_id);

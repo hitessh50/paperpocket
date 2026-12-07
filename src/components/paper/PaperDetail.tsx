@@ -165,7 +165,7 @@ export function PaperDetail({ id }: { id: string }) {
                     source_url: paper.source_url ?? "",
                   }),
               },
-              { label: "Collections", icon: <FolderOpen size={16} />, onSelect: () => setColOpen(true) },
+              { label: "Put in folders", icon: <FolderOpen size={16} />, onSelect: () => setColOpen(true) },
               ...(paper.pdf_storage_path
                 ? hasPdf
                   ? []
@@ -305,7 +305,7 @@ export function PaperDetail({ id }: { id: string }) {
             onClick={() => setColOpen(true)}
             className="inline-flex h-7 items-center gap-1 rounded-full border border-dashed border-line-strong px-3 text-[13px] text-ink-3 hover:text-ink"
           >
-            <Plus size={13} /> Collection
+            <Plus size={13} /> Folder
           </button>
         </>
       </section>

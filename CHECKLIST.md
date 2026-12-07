@@ -69,6 +69,14 @@ scripts (`scripts/e2e*.mjs`), or the SQL/RLS test run against PostgreSQL (PGlite
 - ✅ Bottom navigation with active pill and round add button; app mark in header and sidebar
 - ✅ Verified: unit 28/28, main e2e 18/18, Ask AI 14/14, zoom 8/8, light + dark screenshots
 
+## Folders (Dec 2026)
+- ✅ Folders (stored as collections) with folders inside folders; breadcrumb path
+- ✅ Library: folder tiles, New folder, Rename, Move to…, Delete (papers kept, subfolders move up)
+- ✅ File a paper from the folder button on every library row, from the paper page, or while adding it; "Add papers here" inside a folder
+- ✅ A paper can be in several folders; folder names shown on rows
+- ✅ Verified: e2e folders 10/10 (scripts/e2e-folders.mjs); main 18/18, Ask AI 14/14, unit 28/28
+- 🟡 Cloud sync needs migration 0004 (parent_id) in Supabase if sync is ever turned back on
+
 ## Ask AI (hand-off to your own ChatGPT / Claude)
 - ✅ Explain a passage, explain a page, summarise the paper, ask a question: prompt with title, link, page, text
 - ✅ Opens ChatGPT or Claude pre-filled; "Other app…" via Android share sheet; prompt also copied
