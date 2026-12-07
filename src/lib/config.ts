@@ -8,8 +8,13 @@ export const APP_TAGLINE = "Your personal research library";
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || "";
 export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() || "";
 
-/** Cloud mode = Supabase is configured. Otherwise the app runs fully on-device. */
-export const CLOUD_ENABLED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+/**
+ * Cloud sync (Supabase, with sign-in) is off unless NEXT_PUBLIC_CLOUD_SYNC=on.
+ * Off = no account, no sign-in: the app opens straight into the library and
+ * keeps everything on this device.
+ */
+export const CLOUD_ENABLED =
+  process.env.NEXT_PUBLIC_CLOUD_SYNC?.trim() === "on" && Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 export const STORAGE_BUCKET = "papers";
 export const MAX_PDF_BYTES = 80 * 1024 * 1024;
