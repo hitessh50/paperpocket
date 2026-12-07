@@ -1,0 +1,86 @@
+# Implementation checklist
+
+Legend: ✅ implemented and tested · 🟡 implemented, tested only partially (see note) · ⬜ not yet
+
+"Tested" means covered by the unit tests (`npm test`), the headless-Chrome e2e
+scripts (`scripts/e2e*.mjs`), or the SQL/RLS test run against PostgreSQL (PGlite).
+
+## Phase 1 — Foundation
+- ✅ Next.js 16 + TypeScript + Tailwind v4 project, modular structure
+- ✅ Design system: warm neutral tokens, Newsreader serif + Inter, light & dark themes, sheets, chips, toasts
+- ✅ Database schema with constraints, indexes, triggers (`supabase/migrations/0001_init.sql`)
+- ✅ Row Level Security on every table + private storage bucket (26 isolation/constraint checks pass)
+- 🟡 Supabase Auth (email+password, magic link): code complete; not exercised against a live project (no credentials yet)
+- ✅ Navigation: bottom tab bar on phones, sidebar on desktop
+- ✅ Home: continue reading, currently reading, queue, recently added, finished, my notes, add-paper action
+
+## Phase 2 — Research library
+- ✅ Add by arXiv link / arXiv id
+- ✅ Add by DOI (doi.org content negotiation: Crossref, DataCite…)
+- ✅ Add by publisher page URL (citation meta tags + DOI enrichment)
+- ✅ Add by direct PDF URL (server download, metadata from DOI/arXiv id found inside the PDF)
+- ✅ PDF upload (file picker + drag & drop), metadata from DOI/arXiv id in the file, PDF properties
+- ✅ Manual entry; every field editable later
+- ✅ No fabricated metadata: missing fields are left empty and flagged
+- ✅ Duplicate warning by DOI, arXiv id, file hash (SHA-256), and title
+- ✅ Paper details page: status, favourite, tags, collections, abstract, delete, attach PDF, offline download
+- ✅ Reading queue / statuses / favourites / library filters and sorting
+- ✅ Tags (many per paper), collections (also used as topics/categories)
+- ✅ Global search: titles, authors, abstracts, keywords, tags, full extracted text, notes, highlights
+
+## Phase 3 — Reading
+- ✅ PDF.js rendering, vertical scroll, only near-viewport pages rendered
+- ✅ Zoom: pinch, double-tap, Ctrl/⌘+wheel, buttons; keeps the point under your fingers (tested with real touch events: scripts/e2e-zoom.mjs). 🟡 not yet tried on a physical phone
+- ✅ Page navigation (page jump sheet), table of contents from the PDF outline
+- ✅ Exact last-read page + offset saved automatically and restored
+- ✅ Bookmarks
+- ✅ Text selection → highlight (4 colours) → optional annotation
+- ✅ Search within paper with on-page hit marking
+- ✅ Dark & sepia reading modes
+- ✅ Reflowed text mode with page markers; highlights and search shown there too; position kept when switching
+
+## Phase 4 — Note-taking
+- ✅ Free-flowing notebook per paper (rich text, headings, lists, quotes; markdown shortcuts), continuous autosave
+- ✅ Contextual notes on highlights (paper, page, selected text, annotation, timestamp) with jump back to passage
+- ✅ Quick notes from the reader (optionally attached to the current page) without leaving the PDF
+- ✅ Free-standing thoughts not tied to a paper
+- ✅ Global notes library: chronological, search, filter by paper / tag / kind, edit in place
+- ✅ Export notes as Markdown, full JSON backup
+- ⬜ Voice notes (future enhancement)
+
+## Phase 5 — Mobile / PWA
+- ✅ Web app manifest, icons (incl. maskable), installable
+- ✅ Service worker: offline app shell (even for never-visited pages), static asset caching
+- ✅ Offline reading of downloaded PDFs, offline note creation
+- ✅ Android share target: shared links/text and shared PDF files
+- ✅ Sync engine: outbox, push/pull, tombstones, offline catch-up, local-edit protection (tested against a fake backend)
+- 🟡 Sync against a real Supabase project: needs your credentials. Schema/RLS verified separately in PostgreSQL
+- 🟡 Android install + share sheet on a physical phone: implemented per spec, needs HTTPS deployment to try
+
+## Phase 6 — Testing & polish
+- ✅ Unit tests (28), e2e main workflows (18 checks), e2e PWA/offline (9 checks), e2e Ask AI (14 checks), SQL/RLS (31 checks)
+- ✅ Typecheck + lint clean, production build passes
+- ✅ Security: RLS, private storage paths, SSRF protection on server fetches, auth-gated API routes in cloud mode, note HTML sanitised
+- 🟡 Accessibility: labelled controls, focus rings, reduced-motion support. No formal screen-reader audit yet
+
+## Visual polish (Dec 2026)
+- ✅ Real covers: each paper's first page rendered as its cover (made on the device, never synced); typographic cover when no PDF
+- ✅ Continue-reading card with cover and progress; status segmented control on the paper page
+- ✅ Bottom navigation with active pill and round add button; app mark in header and sidebar
+- ✅ Verified: unit 28/28, main e2e 18/18, Ask AI 14/14, zoom 8/8, light + dark screenshots
+
+## Ask AI (hand-off to your own ChatGPT / Claude)
+- ✅ Explain a passage, explain a page, summarise the paper, ask a question: prompt with title, link, page, text
+- ✅ Opens ChatGPT or Claude pre-filled; "Other app…" via Android share sheet; prompt also copied
+- ✅ Return banner → paste answer → saved as a labelled AI answer (source, page, passage), kept apart from your notes
+- ✅ Asked-about passage becomes a ✦-marked highlight (PDF + text mode); tapping it shows the saved answer(s), "Ask AI again"
+- ✅ Notes link jumps to the exact passage; answers survive reload; ownership enforced in the database (migration 0003)
+- ✅ Guard against pasting the prompt instead of the answer; AI answers filter in Notes; Markdown export section
+- ✅ Database: `note_type 'ai'` + `source`, constraint that only AI notes carry a source (migration 0002)
+- 🟡 Tested with ChatGPT/Claude links intercepted; not yet tried end-to-end with the real ChatGPT/Claude apps on a phone
+
+## Future (architecture prepared, not built)
+- ⬜ Built-in AI (explain, summarise, Q&A, compare, connections) via an API, with cited page references
+- ⬜ OCR for scanned PDFs
+- ⬜ Native Android wrapper (the data layer is framework-independent; Capacitor/TWA are natural next steps)
+- ⬜ Realtime sync (currently: on launch/focus/reconnect/edit + every 60 s)

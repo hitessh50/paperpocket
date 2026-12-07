@@ -1,26 +1,447 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Design tokens — warm, quiet, paper-like.
+   --------------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f7f4ee;
+  --surface: #fffdf9;
+  --surface-2: #f1ece3;
+  --surface-3: #e9e2d6;
+  --ink: #24211d;
+  --ink-2: #5d564c;
+  --ink-3: #8b8377;
+  --line: #e5ded2;
+  --line-strong: #d6cdbd;
+  --accent: #8a4b2a;
+  --accent-ink: #fffaf5;
+  --accent-soft: #f3e5da;
+  --danger: #a33a2c;
+  --shadow-card: 0 1px 2px rgb(60 45 30 / 0.05), 0 4px 16px -6px rgb(60 45 30 / 0.08);
+  --shadow-pop: 0 10px 40px -10px rgb(40 30 20 / 0.25), 0 2px 6px rgb(40 30 20 / 0.06);
+
+  --hl-yellow: rgb(250 204 21 / 0.4);
+  --hl-green: rgb(74 222 128 / 0.33);
+  --hl-blue: rgb(96 165 250 / 0.33);
+  --hl-pink: rgb(244 114 182 / 0.32);
+
+  --reader-bg: #ece7de;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #141311;
+  --surface: #1c1a18;
+  --surface-2: #24221f;
+  --surface-3: #2e2b27;
+  --ink: #ece6dc;
+  --ink-2: #b6ad9f;
+  --ink-3: #857d71;
+  --line: #2d2a26;
+  --line-strong: #3b3732;
+  --accent: #d79a70;
+  --accent-ink: #1a1410;
+  --accent-soft: #33261d;
+  --danger: #e07a6a;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px -8px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 12px 40px -10px rgb(0 0 0 / 0.7);
+
+  --hl-yellow: rgb(250 204 21 / 0.32);
+  --hl-green: rgb(74 222 128 / 0.26);
+  --hl-blue: rgb(96 165 250 / 0.3);
+  --hl-pink: rgb(244 114 182 / 0.28);
+
+  --reader-bg: #0f0e0d;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Quiet scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@keyframes pp-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pp-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes pp-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pp-flash {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  30% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+}
+.animate-fade-up {
+  animation: pp-fade-up 0.28s ease-out both;
+}
+.animate-sheet-up {
+  animation: pp-sheet-up 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.animate-fade {
+  animation: pp-fade 0.2s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-sheet-up,
+  .animate-fade {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Rich-text notebook (Tiptap)
+   --------------------------------------------------------------------------- */
+.prose-note {
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.prose-note:focus {
+  outline: none;
+}
+.prose-note > * + * {
+  margin-top: 0.75em;
+}
+.prose-note h1,
+.prose-note h2,
+.prose-note h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 1.2em;
+}
+.prose-note h1 {
+  font-size: 1.6em;
+}
+.prose-note h2 {
+  font-size: 1.3em;
+}
+.prose-note h3 {
+  font-size: 1.1em;
+}
+.prose-note ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+.prose-note ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.prose-note li > p {
+  margin: 0.15em 0;
+}
+.prose-note blockquote {
+  border-left: 3px solid var(--line-strong);
+  padding-left: 1em;
+  color: var(--ink-2);
+  font-style: italic;
+}
+.prose-note code {
+  font-size: 0.85em;
+  background: var(--surface-2);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+.prose-note pre {
+  background: var(--surface-2);
+  padding: 0.8em 1em;
+  border-radius: 8px;
+  font-size: 0.85em;
+  overflow-x: auto;
+}
+.prose-note hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 1.5em 0;
+}
+.prose-note a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose-note ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.2em;
+}
+.prose-note p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--ink-3);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+.prose-note .is-empty::before {
+  color: var(--ink-3);
+}
+
+/* Read-only rendering of note HTML in lists */
+.note-render h1,
+.note-render h2,
+.note-render h3 {
+  font-weight: 600;
+}
+.note-render ul {
+  list-style: disc;
+  padding-left: 1.2em;
+}
+.note-render ol {
+  list-style: decimal;
+  padding-left: 1.2em;
+}
+
+/* ---------------------------------------------------------------------------
+   PDF reader
+   --------------------------------------------------------------------------- */
+.pdf-page {
+  position: relative;
+  margin: 0 auto;
+  background: white;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 8px 24px -12px rgb(0 0 0 / 0.25);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.pdf-page canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.reader-dark .pdf-page canvas {
+  filter: invert(0.88) hue-rotate(180deg) contrast(0.92);
+}
+.reader-dark .pdf-page {
+  background: #1b1a19;
+}
+.reader-sepia .pdf-page canvas {
+  filter: sepia(0.35) contrast(0.96) brightness(0.98);
+}
+.reader-sepia .pdf-page {
+  background: #f4ecd8;
+}
+
+.hl-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.hl-rect {
+  position: absolute;
+  border-radius: 2px;
+  mix-blend-mode: multiply;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.reader-dark .hl-rect {
+  mix-blend-mode: screen;
+}
+.hl-yellow {
+  background: var(--hl-yellow);
+}
+.hl-green {
+  background: var(--hl-green);
+}
+.hl-blue {
+  background: var(--hl-blue);
+}
+.hl-pink {
+  background: var(--hl-pink);
+}
+.hl-flash {
+  animation: pp-flash 1.4s ease-out 2;
+}
+.hl-search {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.hl-has-note::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+/* PDF.js text layer (adapted from pdfjs-dist/web/pdf_viewer.css) */
+.textLayer {
+  position: absolute;
+  text-align: initial;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  z-index: 3;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.textLayer .markedContent {
+  display: contents;
+}
+.textLayer span[role="img"] {
+  user-select: none;
+  cursor: default;
+}
+.textLayer ::selection {
+  background: rgb(138 75 42 / 0.28);
+  color: transparent;
+}
+.textLayer br::selection {
+  background: transparent;
+}
+.textLayer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  user-select: none;
+}
+.textLayer.selecting .endOfContent {
+  top: 0;
+}
+
+/* Reflowed text mode */
+.reflow {
+  font-family: var(--font-serif);
+  color: var(--ink);
+  line-height: 1.75;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.reflow p + p {
+  margin-top: 1em;
+}
+.reflow mark {
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+  cursor: pointer;
+}
+
+/* Passage with a saved AI answer: a small ✦ at its start */
+.hl-has-ai::before {
+  content: "✦";
+  position: absolute;
+  left: -0.95em;
+  top: 50%;
+  transform: translateY(-55%);
+  font-size: 13px;
+  line-height: 1;
+  color: var(--accent);
+  pointer-events: none;
+}
+.hl-has-ai {
+  outline: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 1px;
 }
