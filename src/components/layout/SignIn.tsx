@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { BookOpen, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
+import { Logo } from "./Logo";
 import { APP_NAME, APP_TAGLINE } from "@/lib/config";
 import { supabase } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
@@ -50,9 +51,7 @@ export function SignIn() {
     <div className="flex min-h-dvh items-center justify-center px-6 py-12">
       <div className="animate-fade-up w-full max-w-sm">
         <div className="mb-10 text-center">
-          <div className="mx-auto mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-accent text-accent-ink shadow-card">
-            <BookOpen size={26} />
-          </div>
+          <Logo className="mx-auto mb-5 h-14 w-14 drop-shadow-sm" />
           <h1 className="font-serif text-4xl font-medium tracking-tight">{APP_NAME}</h1>
           <p className="mt-2 text-ink-2">{APP_TAGLINE}</p>
         </div>
