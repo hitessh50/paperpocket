@@ -10,6 +10,7 @@ import { ContinueCard } from "@/components/library/PaperCard";
 import { Shelf } from "@/components/home/Shelf";
 import { ReadingHeatmap } from "@/components/activity/ReadingHeatmap";
 import { BackupNudge } from "@/components/home/BackupNudge";
+import { ImportNudge } from "@/components/home/ImportNudge";
 import { Resurface } from "@/components/home/Resurface";
 import { Logo } from "@/components/layout/Logo";
 import { EmptyState, SectionHeader, Spinner } from "@/components/ui/misc";
@@ -70,6 +71,10 @@ export default function HomePage() {
           <Settings size={20} />
         </Link>
       </header>
+
+      <div className="mb-8 empty:hidden">
+        <ImportNudge />
+      </div>
 
       {!sections ? (
         <div className="grid h-40 place-items-center">

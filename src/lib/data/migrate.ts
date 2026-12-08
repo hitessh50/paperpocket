@@ -38,6 +38,12 @@ export async function importLocalLibrary(): Promise<number> {
       }
       await putRows(t, rows.map((r) => ({ ...r, user_id: uid })));
     }
+    // Reading history stays on this device (it isn't synced); keep it for the calendar.
+    const target = db();
+    for (const a of await local.activity.toArray()) {
+      const cur = await target.activity.get([a.date, a.paper_id]);
+      if (!cur || cur.seconds < a.seconds) await target.activity.put(a);
+    }
     for (const f of await local.files.toArray()) {
       await db().files.put(f);
       await enqueue({ id: `upload:${f.paper_id}`, kind: "upload", key: f.paper_id });

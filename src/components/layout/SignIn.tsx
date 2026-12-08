@@ -34,11 +34,29 @@ export function SignIn() {
           password,
           options: { emailRedirectTo: window.location.origin },
         });
-        if (error) throw error;
-        if (!data.session) setMessage({ tone: "ok", text: "Almost there. Confirm your email, then sign in." });
+        if (error) {
+          if (/sign-ups are closed|already has an owner|database error saving new user/i.test(error.message))
+            throw new Error("This PaperPocket already has an owner. Sign in with that account instead.");
+          throw error;
+        }
+        if (!data.session) {
+          // Personal mode confirms accounts automatically, so sign straight in.
+          const { error: signInError } = await sb.auth.signInWithPassword({ email, password });
+          if (signInError)
+            setMessage({
+              tone: "ok",
+              text: /confirm/i.test(signInError.message)
+                ? "Almost there. Confirm your email, then sign in."
+                : "Account created. Sign in with the same email and password.",
+            });
+        }
       } else {
         const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        if (error) {
+          if (/invalid login credentials/i.test(error.message))
+            throw new Error("That email and password don't match an account. New here? Create an account below.");
+          throw error;
+        }
       }
     } catch (err) {
       setMessage({ tone: "err", text: (err as Error).message });
