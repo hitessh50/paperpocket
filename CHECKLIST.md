@@ -112,3 +112,10 @@ scripts (`scripts/e2e*.mjs`), or the SQL/RLS test run against PostgreSQL (PGlite
 - ✅ Tapping a tab lights it up instantly with a loading bar; if the screen hasn't arrived in 6 s, it does a full page load
 - ✅ Missing-code errors after an update reload the app once (no loops)
 - ✅ Tests: `scripts/e2e-nav.mjs` (10 checks incl. slow network and stuck navigation), `scripts/e2e-offline.mjs` updated for idle warm-up
+
+## Find the PDF from any link (Dec 2026)
+- [x] arXiv, DOI, journal/conference pages, ScienceDirect (via Crossref), OpenReview, direct PDFs, X posts (via public embed)
+- [x] Sources tried in order: arXiv → the page's own PDF / known site patterns → open-access copies (OpenAlex, Semantic Scholar); each checked to be a real PDF
+- [x] PDF downloaded during lookup and shown as "PDF ready · N pages · from …" before saving
+- [x] Bot-check pages detected (no junk titles); clear message when a site blocks lookups
+- [x] Tested: 22 unit checks (tests/pdflinks.test.ts); live e2e on 4 link types (scripts/e2e-findpdf.mjs)
