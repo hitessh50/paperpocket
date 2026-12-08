@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { hasPendingUpdate } from "@/lib/pwa/register";
-import { Home, Library, NotebookPen, Plus, Search, Settings } from "lucide-react";
+import { Home, Library, Network, NotebookPen, Plus, Search, Settings } from "lucide-react";
 import { APP_NAME } from "@/lib/config";
 import { routes } from "@/lib/nav";
 import { cn } from "@/components/ui/cn";
@@ -17,6 +17,7 @@ const items = [
   { href: routes.home, label: "Home", icon: Home },
   { href: routes.library, label: "Library", icon: Library },
   { href: routes.vault, label: "Notes", icon: NotebookPen },
+  { href: routes.vaultGraph(), label: "Graph", icon: Network },
   { href: routes.search, label: "Search", icon: Search },
 ];
 
@@ -62,7 +63,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   const shown = target ?? path;
   const isActive = (href: string) =>
-    href === "/" ? shown === "/" : shown.startsWith(href) || (href === routes.vault && shown.startsWith(routes.notes));
+    href === "/" ? shown === "/" : (shown.startsWith(href) && !(href === routes.vault && shown.startsWith(routes.vaultGraph()))) ||
+        (href === routes.vault && shown.startsWith(routes.notes));
 
   return (
     <div className="min-h-dvh md:flex">
@@ -123,7 +125,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Main"
         className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-bg/85 backdrop-blur-xl backdrop-saturate-150 md:hidden"
       >
-        <div className="mx-auto grid h-[4.25rem] max-w-md grid-cols-5 items-center px-2">
+        <div className="mx-auto grid h-[4.25rem] max-w-md grid-cols-6 items-center px-1">
           {items.slice(0, 2).map((it) => (
             <NavItem key={it.href} {...it} active={isActive(it.href)} onClick={onNav(it.href)} />
           ))}
@@ -171,7 +173,7 @@ function NavItem({
     >
       <span
         className={cn(
-          "grid h-8 w-14 place-items-center rounded-full transition-colors duration-200",
+          "grid h-8 w-12 place-items-center rounded-full transition-colors duration-200",
           active ? "bg-accent-soft text-accent" : "",
         )}
       >
