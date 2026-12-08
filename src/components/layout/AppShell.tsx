@@ -10,6 +10,7 @@ import { cn } from "@/components/ui/cn";
 import { SyncBadge } from "./SyncBadge";
 import { Logo } from "./Logo";
 import { AiReturnBanner } from "@/components/ai/AiReturnBanner";
+import { PlanButton } from "@/components/plan/PlanButton";
 
 const items = [
   { href: routes.home, label: "Home", icon: Home },
@@ -110,7 +111,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <main className="min-w-0 flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">{children}</main>
+      <main className="min-w-0 flex-1 pb-[calc(9rem+env(safe-area-inset-bottom))] md:pb-24">{children}</main>
+      {!path.startsWith("/add") && <PlanButton />}
       <AiReturnBanner />
 
       {/* Mobile bottom navigation */}

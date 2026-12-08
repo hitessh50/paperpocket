@@ -145,6 +145,8 @@ export async function deletePaper(id: string) {
     d.collection_papers.where("paper_id").equals(id).toArray(),
     d.paper_texts.get(id),
   ]);
+  const plan = await d.reading_plan.where("paper_id").equals(id).toArray();
+  for (const p of plan.filter(alive)) await softDelete("reading_plan", p);
   for (const n of notes.filter(alive)) await softDelete("notes", n);
   for (const h of highlights.filter(alive)) await softDelete("highlights", h);
   for (const b of bookmarks.filter(alive)) await softDelete("bookmarks", b);

@@ -13,7 +13,10 @@ const server = {
   tables: new Map<string, Map<string, Row>>(),
   files: new Map<string, Blob>(),
   failUpserts: false,
+  /** Tables the server doesn't have yet (their SQL hasn't been run). */
+  missing: new Set<string>(),
 };
+const missingError = (t: string) => ({ code: "PGRST205", message: `Could not find the table 'public.${t}' in the schema cache` });
 function tableOf(name: string) {
   if (!server.tables.has(name)) server.tables.set(name, new Map());
   return server.tables.get(name)!;
@@ -25,6 +28,7 @@ const fakeClient = {
     return {
       async upsert(rows: Row[], { onConflict }: { onConflict: string }) {
         if (server.failUpserts) return { error: { message: "Failed to fetch" } };
+        if (server.missing.has(table)) return { error: missingError(table) };
         const keys = onConflict.split(",");
         for (const r of rows) {
           // Server stamps updated_at (like the touch_updated_at trigger).
@@ -49,7 +53,8 @@ const fakeClient = {
             to = b;
             return q;
           },
-          then(resolve: (v: { data: Row[]; error: null }) => void) {
+          then(resolve: (v: { data: Row[] | null; error: unknown }) => void) {
+            if (server.missing.has(table)) return resolve({ data: null, error: missingError(table) });
             const data = [...tableOf(table).values()]
               .filter((r) => (r.updated_at as string) > since)
               .sort((a, b) => (a.updated_at as string).localeCompare(b.updated_at as string))
@@ -93,6 +98,7 @@ const notes = await import("@/lib/data/notes");
 const hl = await import("@/lib/data/highlights");
 const tags = await import("@/lib/data/tags");
 const files = await import("@/lib/data/files");
+const plan = await import("@/lib/data/plan");
 const Dexie = (await import("dexie")).default;
 
 /** Simulate opening the app on a brand-new device. */
@@ -109,6 +115,7 @@ describe("sync engine", () => {
     server.tables.clear();
     server.files.clear();
     server.failUpserts = false;
+    server.missing.clear();
     try {
       db().close();
     } catch {
@@ -208,5 +215,65 @@ describe("sync engine", () => {
     expect((await papers.findDuplicates({ doi: "10.5/abc" })).length).toBe(1);
     expect((await papers.findDuplicates({ file_hash: "same" })).length).toBe(1);
     expect((await papers.findDuplicates({ doi: "10.5/other" })).length).toBe(0);
+  });
+});
+
+describe("reading plan sync", () => {
+  beforeEach(async () => {
+    server.tables.clear();
+    server.files.clear();
+    server.failUpserts = false;
+    server.missing.clear();
+    try {
+      db().close();
+    } catch {
+      /* first run */
+    }
+    await Dexie.delete(dbNameFor("u1"));
+    openDb("other");
+    openDb("u1");
+  });
+
+  it("syncs plan items to another device", async () => {
+    const p = await papers.createPaper({ title: "Attention" });
+    await plan.addToPlan({ day: "2026-12-09", paperId: p.id, goal: "Sections 1-3" });
+    await plan.addToPlan({ day: "2026-12-09", title: "Skim related work" });
+    await syncNow();
+    await newDevice();
+    await syncNow();
+    const rows = (await db().reading_plan.toArray()).filter((r) => !r.deleted_at);
+    expect(rows.map((r) => r.goal ?? r.title).sort()).toEqual(["Sections 1-3", "Skim related work"]);
+  });
+
+  it("keeps working before the plan table exists on the server, then catches up", async () => {
+    server.missing.add("reading_plan");
+    const p = await papers.createPaper({ title: "Kept" });
+    await plan.addToPlan({ day: "2026-12-09", paperId: p.id });
+    await syncNow();
+    expect(getSyncState().phase).toBe("idle");
+    expect(tableOf("papers").size).toBe(1); // everything else still syncs
+    expect(await db().outbox.count()).toBe(1); // the plan item waits
+    server.missing.delete("reading_plan");
+    await syncNow();
+    expect(tableOf("reading_plan").size).toBe(1);
+    expect(await db().outbox.count()).toBe(0);
+  });
+
+  it("plans a paper once per day and moves it without duplicates", async () => {
+    const p = await papers.createPaper({ title: "Once" });
+    const a = await plan.addToPlan({ day: "2026-12-09", paperId: p.id });
+    const b = await plan.addToPlan({ day: "2026-12-09", paperId: p.id });
+    expect(b.existed).toBe(true);
+    await plan.addToPlan({ day: "2026-12-10", paperId: p.id });
+    await plan.movePlanItem(a.item.id, "2026-12-10");
+    const alive = (await db().reading_plan.toArray()).filter((r) => !r.deleted_at);
+    expect(alive.map((r) => r.day)).toEqual(["2026-12-10"]);
+  });
+
+  it("removes a paper's plan items when the paper is deleted", async () => {
+    const p = await papers.createPaper({ title: "Gone" });
+    await plan.addToPlan({ day: "2026-12-09", paperId: p.id });
+    await papers.deletePaper(p.id);
+    expect((await db().reading_plan.toArray()).filter((r) => !r.deleted_at)).toHaveLength(0);
   });
 });

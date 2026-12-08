@@ -32,7 +32,9 @@ export function Sheet({
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
     const t = setTimeout(() => {
-      const el = panel.current?.querySelector<HTMLElement>("[autofocus], input, textarea, [contenteditable=true]");
+      const el = panel.current?.querySelector<HTMLElement>(
+        "[autofocus], input:not([data-no-autofocus]), textarea, [contenteditable=true]",
+      );
       (el ?? panel.current)?.focus();
     }, 50);
     return () => {

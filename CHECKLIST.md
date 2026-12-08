@@ -119,3 +119,11 @@ scripts (`scripts/e2e*.mjs`), or the SQL/RLS test run against PostgreSQL (PGlite
 - [x] PDF downloaded during lookup and shown as "PDF ready · N pages · from …" before saving
 - [x] Bot-check pages detected (no junk titles); clear message when a site blocks lookups
 - [x] Tested: 22 unit checks (tests/pdflinks.test.ts); live e2e on 4 link types (scripts/e2e-findpdf.mjs)
+
+## Reading plan (Dec 2026)
+- [x] Floating plan button on Home, Library, Notes, Search (hidden in the reader and on Add); badge = unfinished items today
+- [x] Day strip (14 days + any later date), add papers from the library or free-text tasks, optional goal per item
+- [x] Tick off, move to next day, remove; unfinished items from the last 30 days offered under "Not finished earlier"
+- [x] "Add to reading plan" from a paper's ⋯ menu (today / tomorrow / any day + goal)
+- [x] Syncs via `reading_plan` (migration 0005); before that SQL is run, sync skips the table and keeps changes queued
+- [x] Tests: 8 unit/sync tests, 6 RLS checks, 18 browser checks (scripts/e2e-plan.mjs)

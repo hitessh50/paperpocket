@@ -10,6 +10,7 @@ import type {
   Paper,
   PaperTag,
   PaperText,
+  PlanItem,
   Tag,
 } from "../types";
 
@@ -47,6 +48,7 @@ export class PaperPocketDB extends Dexie {
   thumbs!: Table<{ paper_id: string; data_url: string; made_at: string }, string>;
   /** Seconds of active reading per day per paper (this device's diary; not synced). */
   activity!: Table<ActivityRow, [string, string]>;
+  reading_plan!: Table<PlanItem, string>;
 
   constructor(name: string) {
     super(name);
@@ -66,6 +68,7 @@ export class PaperPocketDB extends Dexie {
     });
     this.version(2).stores({ thumbs: "paper_id" });
     this.version(3).stores({ activity: "[date+paper_id], date, paper_id" });
+    this.version(4).stores({ reading_plan: "id, day, paper_id, updated_at" });
   }
 }
 

@@ -98,6 +98,21 @@ export interface Bookmark extends SyncedRow {
   label: string | null;
 }
 
+/** One entry in the day-by-day reading plan: a paper (or a free-text task) for a given day. */
+export interface PlanItem extends SyncedRow {
+  id: string;
+  /** The paper to read, or null for a free-text task. */
+  paper_id: string | null;
+  /** Free-text task (used when paper_id is null). */
+  title: string | null;
+  /** Local calendar day, YYYY-MM-DD. */
+  day: string;
+  /** What to get through, e.g. "Sections 1–3" or "pages 4–10". */
+  goal: string | null;
+  done_at: string | null;
+  position: number;
+}
+
 export interface Tag extends SyncedRow {
   id: string;
   name: string;
@@ -158,4 +173,5 @@ export type SyncTable =
   | "highlights"
   | "bookmarks"
   | "paper_tags"
-  | "collection_papers";
+  | "collection_papers"
+  | "reading_plan";

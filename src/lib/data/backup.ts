@@ -26,6 +26,7 @@ const SYNCED: SyncTable[] = [
   "bookmarks",
   "paper_tags",
   "collection_papers",
+  "reading_plan",
 ];
 
 interface FileEntry {

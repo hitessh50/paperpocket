@@ -15,7 +15,7 @@ import { currentUserId, db, getMeta, setMeta } from "../db/local";
 import { onLocalChange } from "../data/write";
 import { supabase } from "../supabase/client";
 import type { OutboxItem, SyncTable } from "../types";
-import { PUSH_ORDER, TABLES, dexieKey, rowKey } from "./tables";
+import { PUSH_ORDER, TABLES, dexieKey, isMissingTable, rowKey } from "./tables";
 import { getSyncState, setSyncState } from "./status";
 
 const PAGE = 500;
@@ -111,6 +111,8 @@ async function pushRows(table: SyncTable, items: OutboxItem[]) {
       continue;
     }
     if (isNetworkError(error)) throw new OfflineError(error.message);
+    // Server not set up for this table yet: keep the changes queued for later.
+    if (TABLES[table].optional && isMissingTable(error)) return;
     // Isolate the failing row(s) so one bad record never blocks the rest.
     for (let j = 0; j < rows.length; j++) {
       const r = await sb.from(table).upsert([rows[j]], { onConflict });
@@ -150,6 +152,7 @@ async function pull() {
         .range(offset, offset + PAGE - 1);
       if (error) {
         if (isNetworkError(error)) throw new OfflineError(error.message);
+        if (TABLES[table].optional && isMissingTable(error)) break;
         throw new Error(`${table}: ${error.message}`);
       }
       const rows = (data ?? []) as unknown as Record<string, unknown>[];

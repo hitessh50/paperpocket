@@ -16,6 +16,7 @@ import {
   Sparkles,
   Star,
   Trash2,
+  CalendarPlus,
 } from "lucide-react";
 import { PaperCover } from "@/components/library/PaperCard";
 import { MAX_PDF_BYTES } from "@/lib/config";
@@ -46,6 +47,7 @@ import { AskAiSheet } from "@/components/ai/AskAiSheet";
 import { MetadataForm, splitAuthors, splitKeywords, type MetadataDraft } from "./MetadataForm";
 import { TagEditor } from "./TagEditor";
 import { CiteSheet } from "./CiteSheet";
+import { SchedulePaperSheet } from "@/components/plan/SchedulePaperSheet";
 import { usePaperReadingSeconds } from "@/lib/data/hooks";
 import { formatMinutes } from "@/lib/activity/days";
 import { Button, IconButton } from "@/components/ui/Button";
@@ -76,6 +78,7 @@ export function PaperDetail({ id }: { id: string }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [askOpen, setAskOpen] = useState(false);
   const [citeOpen, setCiteOpen] = useState(false);
+  const [planOpen, setPlanOpen] = useState(false);
   const readSeconds = usePaperReadingSeconds(id);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -172,6 +175,7 @@ export function PaperDetail({ id }: { id: string }) {
                   }),
               },
               { label: "Put in folders", icon: <FolderOpen size={16} />, onSelect: () => setColOpen(true) },
+              { label: "Add to reading plan", icon: <CalendarPlus size={16} />, onSelect: () => setPlanOpen(true) },
               { label: "Cite", icon: <Quote size={16} />, onSelect: () => setCiteOpen(true) },
               ...(paper.pdf_storage_path
                 ? hasPdf
@@ -414,6 +418,7 @@ export function PaperDetail({ id }: { id: string }) {
       </Sheet>
 
       <CiteSheet paper={paper} open={citeOpen} onClose={() => setCiteOpen(false)} />
+      <SchedulePaperSheet paperId={paper.id} open={planOpen} onClose={() => setPlanOpen(false)} />
 
       <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Delete this paper?" size="sm"
         footer={

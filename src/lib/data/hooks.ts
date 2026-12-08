@@ -6,7 +6,7 @@
 import { requestThumb } from "../pdf/thumbs";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../db/local";
-import type { Bookmark, Collection, Highlight, Note, Paper, Tag } from "../types";
+import type { Bookmark, Collection, Highlight, Note, Paper, PlanItem, Tag } from "../types";
 import { alive } from "./write";
 import { dayKey } from "../activity/days";
 
@@ -204,4 +204,20 @@ export function usePaperReadingSeconds(paperId: string): number | undefined {
 
 export function useMeta<T = unknown>(key: string): T | null | undefined {
   return useLiveQuery(async () => ((await db().meta.get(key))?.value as T | undefined) ?? null, [key]);
+}
+
+/** Plan items whose day falls in [from, to] (inclusive), alive only. */
+export function usePlanRange(from: string, to: string): PlanItem[] | undefined {
+  return useLiveQuery(
+    async () => (await db().reading_plan.where("day").between(from, to, true, true).toArray()).filter(alive),
+    [from, to],
+  );
+}
+
+/** Seconds read per paper on one day (this device's diary). */
+export function useReadingOnDay(day: string): Map<string, number> | undefined {
+  return useLiveQuery(async () => {
+    const rows = await db().activity.where("date").equals(day).toArray();
+    return new Map(rows.map((r) => [r.paper_id, r.seconds]));
+  }, [day]);
 }

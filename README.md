@@ -32,7 +32,7 @@ require HTTPS, so deploy it (see below) to install it on Android.
 2. **SQL Editor → New query** → paste all of
    [`supabase/setup.sql`](supabase/setup.sql) → **Run**. It creates the tables,
    indexes, Row Level Security policies and the private `papers` storage bucket,
-   and is safe to run again. (It is the three files in `supabase/migrations/`
+   and is safe to run again. (It is all the files in `supabase/migrations/`
    combined; on an existing project, run only the migrations you haven't run.)
 3. **Project Settings → API** (or **Connect**) → copy the *Project URL* and the
    *anon public* key (newer projects call it the *publishable* key, `sb_publishable_…`;
@@ -75,7 +75,7 @@ with a small ✦ marker (PDF and text mode). Tap it any time to see the saved
 answer(s), ask again, or add your own note. In Notes, the answer's
 "Page N →" link jumps to that exact passage.
 
-If you use Supabase, also run `supabase/migrations/0002_ai_answers.sql` and `0003_ai_answer_passages.sql`.
+If you use Supabase on an older setup, also run the later files in `supabase/migrations/` (0002–0005); `supabase/setup.sql` already includes all of them.
 
 ## Deploying (Vercel)
 

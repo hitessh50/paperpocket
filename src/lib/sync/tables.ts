@@ -5,6 +5,11 @@ interface TableSpec {
   keys: string[];
   /** Columns to pull (defaults to "*"). */
   select?: string;
+  /**
+   * Added after launch: if the server doesn't have this table yet (its SQL
+   * hasn't been run), skip it quietly and keep local changes queued.
+   */
+  optional?: boolean;
 }
 
 export const TABLES: Record<SyncTable, TableSpec> = {
@@ -21,6 +26,7 @@ export const TABLES: Record<SyncTable, TableSpec> = {
   bookmarks: { keys: ["id"] },
   paper_tags: { keys: ["paper_id", "tag_id"] },
   collection_papers: { keys: ["collection_id", "paper_id"] },
+  reading_plan: { keys: ["id"], optional: true },
 };
 
 /** Parents before children so foreign keys are always satisfied. */
@@ -34,7 +40,18 @@ export const PUSH_ORDER: SyncTable[] = [
   "bookmarks",
   "paper_tags",
   "collection_papers",
+  "reading_plan",
 ];
+
+/** True when the server says a table doesn't exist (its migration hasn't been applied). */
+export function isMissingTable(e: { code?: string; message?: string } | null | undefined): boolean {
+  if (!e) return false;
+  return (
+    e.code === "PGRST205" ||
+    e.code === "42P01" ||
+    /could not find the table|relation .* does not exist|schema cache/i.test(e.message ?? "")
+  );
+}
 
 export function rowKey(table: SyncTable, row: Record<string, unknown>): string {
   return TABLES[table].keys.map((k) => String(row[k])).join("|");
