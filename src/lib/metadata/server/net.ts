@@ -83,7 +83,12 @@ export async function readLimited(res: Response, limit: number): Promise<Uint8Ar
   const chunks: Uint8Array[] = [];
   let total = 0;
   for (;;) {
-    const { done, value } = await reader.read();
+    const { done, value } = await reader.read().catch((e: Error) => {
+      throw new FetchError(
+        e.name === "TimeoutError" || e.name === "AbortError" ? "The download took too long." : "The download was interrupted.",
+        504,
+      );
+    });
     if (done) break;
     total += value.byteLength;
     if (total > limit) {

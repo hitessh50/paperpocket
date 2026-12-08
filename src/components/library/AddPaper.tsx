@@ -10,7 +10,7 @@ import {
   PenLine,
   TriangleAlert,
 } from "lucide-react";
-import { ApiError, downloadPdf, resolveMetadata } from "@/lib/api";
+import { ApiError, downloadFirstPdf, resolveMetadata, type PdfSource } from "@/lib/api";
 import { APP_NAME, MAX_PDF_BYTES } from "@/lib/config";
 import { createPaper, findDuplicates } from "@/lib/data/papers";
 import { sha256Hex } from "@/lib/data/files";
@@ -121,7 +121,7 @@ export function AddPaper() {
   const [source, setSource] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [pdf, setPdf] = useState<PdfFile | null>(null);
-  const [fetchRemotePdf, setFetchRemotePdf] = useState(true);
+  const [pdfFrom, setPdfFrom] = useState<string | null>(null);
   const [duplicates, setDuplicates] = useState<Paper[]>([]);
   const [status, setStatus] = useState<ReadingStatus>("queue");
   const [tags, setTags] = useState("");
@@ -156,6 +156,7 @@ export function AddPaper() {
     base: Partial<PaperMetadata> = {},
   ) {
     setError(null);
+    setPdfFrom(null);
     if (file.size > MAX_PDF_BYTES)
       return setError(
         `That file is too large (max ${formatBytes(MAX_PDF_BYTES)}).`,
@@ -228,6 +229,25 @@ export function AddPaper() {
     }
   }
 
+  async function fetchPdfFrom(sources: PdfSource[]): Promise<{ file: PdfFile; source: PdfSource } | { error: string }> {
+    try {
+      const { blob, source } = await downloadFirstPdf(sources, (src, i) =>
+        setWorking(
+          i === 0
+            ? `Downloading the PDF from ${src.via}…`
+            : `Trying another copy: ${src.via}…`,
+        ),
+      );
+      if (blob.size > MAX_PDF_BYTES) return { error: `the PDF is too large (max ${formatBytes(MAX_PDF_BYTES)})` };
+      setWorking("Reading the PDF…");
+      const [hash, info] = await Promise.all([sha256Hex(blob), inspectPdf(blob)]);
+      const name = decodeURIComponent(new URL(source.url).pathname.split("/").pop() || "paper.pdf");
+      return { file: { blob, hash, pageCount: info.pageCount, name }, source };
+    } catch (e) {
+      return { error: e instanceof ApiError ? e.message : "the download failed" };
+    }
+  }
+
   async function handleLink(raw: string) {
     const input = pickShareInput(raw);
     if (!input) return;
@@ -236,19 +256,31 @@ export function AddPaper() {
     setWorking("Looking up the paper…");
     try {
       const r = await resolveMetadata(input);
+      const sources = r.pdf_candidates ?? (r.metadata.pdf_url ? [{ url: r.metadata.pdf_url, via: "the paper's page" }] : []);
       if (r.isPdf && r.metadata.pdf_url) {
         setWorking("Downloading the PDF…");
-        const blob = await downloadPdf(r.metadata.pdf_url);
-        const name = decodeURIComponent(
-          new URL(r.metadata.pdf_url).pathname.split("/").pop() || "paper.pdf",
-        );
-        return handleFile(blob, name, {
+        const got = await fetchPdfFrom(sources);
+        if ("error" in got) throw new ApiError(got.error);
+        return handleFile(got.file.blob, got.file.name, {
           source_url: r.metadata.source_url,
           pdf_url: r.metadata.pdf_url,
         });
       }
-      setFetchRemotePdf(Boolean(r.metadata.pdf_url));
-      review(r.metadata, r.source, null, r.ok ? null : (r.message ?? null));
+      let note = r.ok ? null : (r.message ?? null);
+      if (sources.length) {
+        const got = await fetchPdfFrom(sources);
+        if ("file" in got) {
+          setPdfFrom(got.source.via);
+          return review({ ...r.metadata, pdf_url: got.source.url }, r.source, got.file, note);
+        }
+        note = [note, `Found the paper, but couldn't download a PDF: ${got.error} You can attach one later.`]
+          .filter(Boolean)
+          .join(" ");
+      } else if (r.ok) {
+        note = "No free PDF was found for this paper. You can attach one later.";
+      }
+      setPdfFrom(null);
+      review({ ...r.metadata, pdf_url: null }, r.source, null, note);
     } catch (e) {
       setPhase("input");
       const msg = e instanceof ApiError ? e.message : "Something went wrong.";
@@ -331,21 +363,7 @@ export function AddPaper() {
     setSaving(true);
     try {
       const doi = extractDoi(draft.doi) ?? null;
-      let file = pdf;
-      let pdfNote: string | null = null;
-      if (!file && meta.pdf_url && fetchRemotePdf) {
-        setWorking("Downloading the PDF…");
-        try {
-          const blob = await downloadPdf(meta.pdf_url);
-          const [hash, info] = await Promise.all([
-            sha256Hex(blob),
-            inspectPdf(blob),
-          ]);
-          file = { blob, hash, pageCount: info.pageCount, name: "paper.pdf" };
-        } catch (e) {
-          pdfNote = `Saved without the PDF: ${(e as Error).message}`;
-        }
-      }
+      const file = pdf;
       const paper = await createPaper(
         {
           title: draft.title,
@@ -369,10 +387,7 @@ export function AddPaper() {
       for (const fid of folders)
         await setPaperInCollection(fid, paper.id, true);
       if (file) void ensurePaperText(paper.id, file.blob);
-      toast(pdfNote ?? "Added to your library", {
-        tone: pdfNote ? "error" : "default",
-        ms: pdfNote ? 6000 : 2500,
-      });
+      toast("Added to your library");
       router.push(routes.paper(paper.id));
     } catch (e) {
       toast((e as Error).message, { tone: "error" });
@@ -455,7 +470,7 @@ export function AddPaper() {
             >
               <Field
                 label="Paste a link"
-                hint="A DOI, an arXiv link, a paper page from a publisher, or a direct PDF link."
+                hint="Any link to a paper: arXiv, a DOI, a journal or conference page, OpenReview, a PDF, or an X post that links to one. We find a free PDF and download it for you."
               >
                 <Input
                   autoFocus
@@ -535,19 +550,10 @@ export function AddPaper() {
               </span>
             )}
             {pdf ? (
-              <span className="rounded-full bg-surface-2 px-3 py-1 text-ink-2">
-                PDF · {pdf.pageCount} pages · {formatBytes(pdf.blob.size)}
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-accent" data-testid="pdf-ready">
+                <Check size={13} /> PDF ready · {pdf.pageCount} pages · {formatBytes(pdf.blob.size)}
+                {pdfFrom ? ` · from ${pdfFrom}` : ""}
               </span>
-            ) : meta.pdf_url ? (
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-surface-2 px-3 py-1 text-ink-2">
-                <input
-                  type="checkbox"
-                  checked={fetchRemotePdf}
-                  onChange={(e) => setFetchRemotePdf(e.target.checked)}
-                  className="accent-[var(--accent)]"
-                />
-                Download the PDF too
-              </label>
             ) : (
               <span className="rounded-full bg-surface-2 px-3 py-1 text-ink-3">
                 No PDF (you can attach one later)

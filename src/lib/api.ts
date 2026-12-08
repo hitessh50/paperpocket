@@ -38,3 +38,30 @@ export async function downloadPdf(url: string): Promise<Blob> {
   if (!res.ok) throw await errorFrom(res);
   return res.blob();
 }
+
+export interface PdfSource {
+  url: string;
+  via: string;
+}
+
+/**
+ * Tries each source in order until one returns a real PDF (the server checks the
+ * bytes). Throws with the last reason when none works.
+ */
+export async function downloadFirstPdf(
+  sources: PdfSource[],
+  onTry?: (s: PdfSource, i: number) => void,
+): Promise<{ blob: Blob; source: PdfSource }> {
+  let last: Error | null = null;
+  for (let i = 0; i < sources.length; i++) {
+    onTry?.(sources[i], i);
+    try {
+      return { blob: await downloadPdf(sources[i].url), source: sources[i] };
+    } catch (e) {
+      // Keep the first failure's reason: it's from the best source.
+      last ??= e as Error;
+      if (!navigator.onLine) break;
+    }
+  }
+  throw last ?? new ApiError("No PDF link was found for this paper.");
+}

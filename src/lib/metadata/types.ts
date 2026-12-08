@@ -20,6 +20,8 @@ export interface ResolveResult {
   /** The input pointed straight at a PDF. */
   isPdf: boolean;
   message?: string;
+  /** Places the PDF may be downloaded from, best first. Each is checked to be a real PDF on download. */
+  pdf_candidates?: { url: string; via: string }[];
 }
 
 export const emptyMetadata = (): PaperMetadata => ({
