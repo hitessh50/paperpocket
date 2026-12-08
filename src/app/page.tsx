@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo } from "react";
-import { BookOpen, NotebookPen, Plus, Settings } from "lucide-react";
+import { BookOpen, NotebookPen, Plus, Search, Settings } from "lucide-react";
 import { APP_NAME } from "@/lib/config";
 import { useAllHighlights, useAllNotes, usePapers } from "@/lib/data/hooks";
 import { greeting, relativeDate, snippet } from "@/lib/format";
@@ -63,13 +63,23 @@ export default function HomePage() {
             {greeting()}.
           </h1>
         </div>
-        <Link
-          href={routes.settings}
-          aria-label="Settings"
-          className="grid h-10 w-10 place-items-center rounded-full text-ink-2 hover:bg-surface-2 hover:text-ink md:hidden"
-        >
-          <Settings size={20} />
-        </Link>
+        <div className="flex shrink-0 items-center gap-1 md:hidden">
+          <Link
+            href={routes.search}
+            aria-label="Search"
+            className="grid h-10 w-10 place-items-center rounded-full bg-surface-2 text-ink hover:bg-surface-3"
+            data-testid="home-search"
+          >
+            <Search size={19} />
+          </Link>
+          <Link
+            href={routes.settings}
+            aria-label="Settings"
+            className="grid h-10 w-10 place-items-center rounded-full text-ink-2 hover:bg-surface-2 hover:text-ink"
+          >
+            <Settings size={20} />
+          </Link>
+        </div>
       </header>
 
       <div className="mb-8 empty:hidden">

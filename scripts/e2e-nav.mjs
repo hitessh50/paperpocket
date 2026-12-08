@@ -32,7 +32,7 @@ try {
   // Slow network: every request takes 2.5 s
   const cdp = await page.createCDPSession();
   await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 2500, downloadThroughput: 200000, uploadThroughput: 50000 });
-  for (const [label, path] of [["Notes", "/vault"], ["Search", "/search"]]) {
+  for (const [label, path] of [["Notes", "/vault"], ["Graph", "/vault/graph"]]) {
     const b = await navBox(label);
     await page.touchscreen.tap(b.x, b.y);
     await sleep(250);

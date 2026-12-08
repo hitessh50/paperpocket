@@ -21,6 +21,9 @@ const items = [
   { href: routes.search, label: "Search", icon: Search },
 ];
 
+/** Phone bottom bar: Search lives at the top of Home instead. */
+const barItems = items.filter((it) => it.href !== routes.search);
+
 /**
  * Instant feedback for navigation: the tapped tab lights up and a thin bar
  * runs along the top until the new screen arrives. If it hasn't arrived in
@@ -125,8 +128,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Main"
         className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-bg/85 backdrop-blur-xl backdrop-saturate-150 md:hidden"
       >
-        <div className="mx-auto grid h-[4.25rem] max-w-md grid-cols-6 items-center px-1">
-          {items.slice(0, 2).map((it) => (
+        <div className="mx-auto grid h-[4.25rem] max-w-md grid-cols-5 items-center px-2">
+          {barItems.slice(0, 2).map((it) => (
             <NavItem key={it.href} {...it} active={isActive(it.href)} onClick={onNav(it.href)} />
           ))}
           <div className="flex justify-center">
@@ -139,7 +142,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Plus size={24} strokeWidth={2.2} />
             </Link>
           </div>
-          {items.slice(2).map((it) => (
+          {barItems.slice(2).map((it) => (
             <NavItem key={it.href} {...it} active={isActive(it.href)} onClick={onNav(it.href)} />
           ))}
         </div>
@@ -173,7 +176,7 @@ function NavItem({
     >
       <span
         className={cn(
-          "grid h-8 w-12 place-items-center rounded-full transition-colors duration-200",
+          "grid h-8 w-14 place-items-center rounded-full transition-colors duration-200",
           active ? "bg-accent-soft text-accent" : "",
         )}
       >

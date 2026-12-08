@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search as SearchIcon } from "lucide-react";
+import { ArrowLeft, Search as SearchIcon } from "lucide-react";
 import { searchAll, type SearchResults } from "@/lib/data/search";
 import { formatAuthors } from "@/lib/format";
 import { routes } from "@/lib/nav";
@@ -47,7 +47,16 @@ export default function SearchPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-12 sm:px-8 sm:pt-10">
-      <h1 className="mb-5 font-serif text-[2rem] leading-tight font-medium tracking-tight">Search</h1>
+      <div className="mb-5 flex items-center gap-1">
+        <button
+          onClick={() => (history.length > 1 ? router.back() : router.push(routes.home))}
+          aria-label="Back"
+          className="-ml-2 grid h-10 w-10 place-items-center rounded-full text-ink-2 hover:bg-surface-2 md:hidden"
+        >
+          <ArrowLeft size={20} />
+        </button>
+        <h1 className="font-serif text-[2rem] leading-tight font-medium tracking-tight">Search</h1>
+      </div>
       <div className="relative">
         <SearchIcon size={17} className="absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3" />
         <Input
