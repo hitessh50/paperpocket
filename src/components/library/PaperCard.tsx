@@ -11,11 +11,11 @@ import { useThumb } from "@/lib/data/hooks";
 import { cn } from "@/components/ui/cn";
 
 const COVER_TINTS = [
-  "from-[#efe3d3] to-[#e4d2bb] dark:from-[#2d2620] dark:to-[#251f1a]",
+  "from-[#dcebe1] to-[#c6dccd] dark:from-[#1d2b23] dark:to-[#18231d]",
   "from-[#e3e6da] to-[#d3d9c6] dark:from-[#232820] dark:to-[#1d211b]",
-  "from-[#e0e4ea] to-[#cfd6e0] dark:from-[#20242a] dark:to-[#1b1f24]",
-  "from-[#eadfe3] to-[#dfcdd4] dark:from-[#2a2226] dark:to-[#231c20]",
-  "from-[#ece6d6] to-[#e0d6bd] dark:from-[#2a271e] dark:to-[#232019]",
+  "from-[#dde6ea] to-[#c9d7de] dark:from-[#1c252a] dark:to-[#172025]",
+  "from-[#dfe9e6] to-[#c8dbd6] dark:from-[#1b2826] dark:to-[#162220]",
+  "from-[#e8e8e0] to-[#d8d9cc] dark:from-[#242520] dark:to-[#1e1f1a]",
 ];
 
 function tintFor(id: string) {

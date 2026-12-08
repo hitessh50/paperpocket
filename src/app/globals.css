@@ -6,54 +6,64 @@
    Design tokens — warm, quiet, paper-like.
    --------------------------------------------------------------------------- */
 :root {
-  --bg: #f7f4ee;
-  --surface: #fffdf9;
-  --surface-2: #f1ece3;
-  --surface-3: #e9e2d6;
-  --ink: #24211d;
-  --ink-2: #5d564c;
-  --ink-3: #8b8377;
-  --line: #e5ded2;
-  --line-strong: #d6cdbd;
-  --accent: #8a4b2a;
-  --accent-ink: #fffaf5;
-  --accent-soft: #f3e5da;
-  --danger: #a33a2c;
-  --shadow-card: 0 1px 2px rgb(60 45 30 / 0.05), 0 4px 16px -6px rgb(60 45 30 / 0.08);
-  --shadow-pop: 0 10px 40px -10px rgb(40 30 20 / 0.25), 0 2px 6px rgb(40 30 20 / 0.06);
+  --bg: #f3f5f0;
+  --surface: #fcfdfa;
+  --surface-2: #eaeee6;
+  --surface-3: #dde4d8;
+  --ink: #1b2420;
+  --ink-2: #4c5a52;
+  --ink-3: #7d8a82;
+  --line: #dfe5da;
+  --line-strong: #c9d3c4;
+  --accent: #2d6a4f;
+  --accent-ink: #f5fbf7;
+  --accent-soft: #d9eadf;
+  --danger: #b03a2e;
+  --shadow-card: 0 1px 2px rgb(25 45 35 / 0.05), 0 4px 16px -6px rgb(25 45 35 / 0.09);
+  --shadow-pop: 0 10px 40px -10px rgb(20 40 30 / 0.25), 0 2px 6px rgb(20 40 30 / 0.06);
+  --heat-0: #e4e9e0;
+  --heat-1: #a7dcb4;
+  --heat-2: #5fbf7a;
+  --heat-3: #2f9a55;
+  --heat-4: #1b6b3a;
 
   --hl-yellow: rgb(250 204 21 / 0.4);
   --hl-green: rgb(74 222 128 / 0.33);
   --hl-blue: rgb(96 165 250 / 0.33);
   --hl-pink: rgb(244 114 182 / 0.32);
 
-  --reader-bg: #ece7de;
+  --reader-bg: #e6ebe3;
   color-scheme: light;
 }
 
 .dark {
-  --bg: #141311;
-  --surface: #1c1a18;
-  --surface-2: #24221f;
-  --surface-3: #2e2b27;
-  --ink: #ece6dc;
-  --ink-2: #b6ad9f;
-  --ink-3: #857d71;
-  --line: #2d2a26;
-  --line-strong: #3b3732;
-  --accent: #d79a70;
-  --accent-ink: #1a1410;
-  --accent-soft: #33261d;
-  --danger: #e07a6a;
+  --bg: #0e1311;
+  --surface: #151b18;
+  --surface-2: #1c241f;
+  --surface-3: #252f29;
+  --ink: #e3ebe6;
+  --ink-2: #a7b4ac;
+  --ink-3: #74827a;
+  --line: #222b26;
+  --line-strong: #303b35;
+  --accent: #74d19c;
+  --accent-ink: #0a1510;
+  --accent-soft: #1b3327;
+  --danger: #e57d6d;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px -8px rgb(0 0 0 / 0.5);
   --shadow-pop: 0 12px 40px -10px rgb(0 0 0 / 0.7);
+  --heat-0: #1c241f;
+  --heat-1: #0e4429;
+  --heat-2: #006d32;
+  --heat-3: #26a641;
+  --heat-4: #39d353;
 
   --hl-yellow: rgb(250 204 21 / 0.32);
   --hl-green: rgb(74 222 128 / 0.26);
   --hl-blue: rgb(96 165 250 / 0.3);
   --hl-pink: rgb(244 114 182 / 0.28);
 
-  --reader-bg: #0f0e0d;
+  --reader-bg: #0a0e0c;
   color-scheme: dark;
 }
 

@@ -8,11 +8,11 @@ import { cn } from "@/components/ui/cn";
 
 const WEEKS = 53;
 const SHADES = [
-  "bg-surface-2",
-  "bg-[color-mix(in_srgb,var(--accent)_28%,var(--surface-2))]",
-  "bg-[color-mix(in_srgb,var(--accent)_50%,var(--surface-2))]",
-  "bg-[color-mix(in_srgb,var(--accent)_75%,var(--surface-2))]",
-  "bg-accent",
+  "bg-[var(--heat-0)]",
+  "bg-[var(--heat-1)]",
+  "bg-[var(--heat-2)]",
+  "bg-[var(--heat-3)]",
+  "bg-[var(--heat-4)]",
 ];
 const DAY_LABELS = ["Mon", "", "Wed", "", "Fri", "", ""];
 
