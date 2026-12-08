@@ -35,8 +35,8 @@ export function SignIn() {
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) {
-          if (/sign-ups are closed|already has an owner|database error saving new user/i.test(error.message))
-            throw new Error("This PaperPocket already has an owner. Sign in with that account instead.");
+          if (/rate limit/i.test(error.message))
+            throw new Error("Too many new accounts in the last hour. Please try again a little later.");
           throw error;
         }
         if (!data.session) {
@@ -55,6 +55,8 @@ export function SignIn() {
         if (error) {
           if (/invalid login credentials/i.test(error.message))
             throw new Error("That email and password don't match an account. New here? Create an account below.");
+          if (/not confirmed/i.test(error.message))
+            throw new Error("This account isn't confirmed yet. Ask the app's owner to run supabase/open_signups.sql once.");
           throw error;
         }
       }
