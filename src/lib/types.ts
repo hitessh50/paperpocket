@@ -113,6 +113,20 @@ export interface PlanItem extends SyncedRow {
   position: number;
 }
 
+/**
+ * A page in the vault (Obsidian-style): a titled Markdown note that can link
+ * to other notes and to papers with [[Title]] and carry #tags.
+ */
+export interface VaultNote extends SyncedRow {
+  id: string;
+  title: string;
+  /** Markdown. */
+  content: string;
+  /** For daily notes: the local day, YYYY-MM-DD. */
+  day: string | null;
+  pinned: boolean;
+}
+
 export interface Tag extends SyncedRow {
   id: string;
   name: string;
@@ -174,4 +188,5 @@ export type SyncTable =
   | "bookmarks"
   | "paper_tags"
   | "collection_papers"
-  | "reading_plan";
+  | "reading_plan"
+  | "vault_notes";

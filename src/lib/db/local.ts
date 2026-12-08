@@ -12,6 +12,7 @@ import type {
   PaperText,
   PlanItem,
   Tag,
+  VaultNote,
 } from "../types";
 
 /** One day's active reading time on one paper. `date` is the local calendar day, YYYY-MM-DD. */
@@ -49,6 +50,7 @@ export class PaperPocketDB extends Dexie {
   /** Seconds of active reading per day per paper (this device's diary; not synced). */
   activity!: Table<ActivityRow, [string, string]>;
   reading_plan!: Table<PlanItem, string>;
+  vault_notes!: Table<VaultNote, string>;
 
   constructor(name: string) {
     super(name);
@@ -69,6 +71,7 @@ export class PaperPocketDB extends Dexie {
     this.version(2).stores({ thumbs: "paper_id" });
     this.version(3).stores({ activity: "[date+paper_id], date, paper_id" });
     this.version(4).stores({ reading_plan: "id, day, paper_id, updated_at" });
+    this.version(5).stores({ vault_notes: "id, title, day, updated_at" });
   }
 }
 

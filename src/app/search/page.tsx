@@ -41,7 +41,9 @@ export default function SearchPage() {
     };
   }, [query]);
 
-  const total = results ? results.papers.length + results.notes.length + results.highlights.length + results.passages.length : 0;
+  const total = results
+    ? results.papers.length + results.notes.length + results.highlights.length + results.passages.length + results.vault.length
+    : 0;
 
   return (
     <div className="mx-auto max-w-3xl px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-12 sm:px-8 sm:pt-10">
@@ -77,6 +79,23 @@ export default function SearchPage() {
               <div className="-mx-3 divide-y divide-line/70">
                 {results.papers.slice(0, 30).map((h) => (
                   <PaperRow key={h.paper.id} paper={h.paper} />
+                ))}
+              </div>
+            </section>
+          )}
+          {results.vault.length > 0 && (
+            <section data-testid="search-vault">
+              <SectionHeader title={`Vault · ${results.vault.length}`} />
+              <div className="space-y-2">
+                {results.vault.slice(0, 30).map(({ note, snippet }) => (
+                  <Link
+                    key={note.id}
+                    href={routes.vaultNote(note.id)}
+                    className="block rounded-xl border border-line bg-surface p-3 hover:border-line-strong"
+                  >
+                    <span className="font-serif text-[16px] font-medium text-ink">{note.title}</span>
+                    {snippet && <span className="mt-1 line-clamp-2 block text-[13px] text-ink-3">{snippet}</span>}
+                  </Link>
                 ))}
               </div>
             </section>

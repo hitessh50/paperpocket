@@ -75,7 +75,7 @@ with a small ✦ marker (PDF and text mode). Tap it any time to see the saved
 answer(s), ask again, or add your own note. In Notes, the answer's
 "Page N →" link jumps to that exact passage.
 
-If you use Supabase on an older setup, also run the later files in `supabase/migrations/` (0002–0005); `supabase/setup.sql` already includes all of them.
+If you use Supabase on an older setup, also run the later files in `supabase/migrations/` (0002–0006); `supabase/setup.sql` already includes all of them.
 
 ## Deploying (Vercel)
 

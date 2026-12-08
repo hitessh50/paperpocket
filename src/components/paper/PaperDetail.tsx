@@ -48,6 +48,7 @@ import { MetadataForm, splitAuthors, splitKeywords, type MetadataDraft } from ".
 import { TagEditor } from "./TagEditor";
 import { CiteSheet } from "./CiteSheet";
 import { SchedulePaperSheet } from "@/components/plan/SchedulePaperSheet";
+import { PaperMentions } from "@/components/vault/PaperMentions";
 import { usePaperReadingSeconds } from "@/lib/data/hooks";
 import { formatMinutes } from "@/lib/activity/days";
 import { Button, IconButton } from "@/components/ui/Button";
@@ -397,6 +398,8 @@ export function PaperDetail({ id }: { id: string }) {
             ))}
         </div>
       </section>
+
+      <PaperMentions paperId={paper.id} title={paper.title} />
 
       <Sheet
         open={!!editing}

@@ -127,3 +127,17 @@ scripts (`scripts/e2e*.mjs`), or the SQL/RLS test run against PostgreSQL (PGlite
 - [x] "Add to reading plan" from a paper's ⋯ menu (today / tomorrow / any day + goal)
 - [x] Syncs via `reading_plan` (migration 0005); before that SQL is run, sync skips the table and keeps changes queued
 - [x] Tests: 8 unit/sync tests, 6 RLS checks, 18 browser checks (scripts/e2e-plan.mjs)
+
+## Vault: Obsidian-style notes (Dec 2026)
+- [x] Notes tab opens the Vault; "From papers" tab keeps the old feed
+- [x] Markdown notes: source mode (toolbar, list continuation) and reading mode (rendered, tickable tasks)
+- [x] [[Wiki links]] to notes and papers, with aliases [[x|y]], headings [[x#h]], embeds ![[x]]; [[ autocomplete
+- [x] Following a link to a missing note creates it; renaming a note rewrites links everywhere
+- [x] Backlinks ("Linked mentions") and unlinked mentions with one-tap Link; paper pages show notes that mention them
+- [x] #tags (nested), tag filter; daily notes (YYYY-MM-DD) prefilled with the day's reading plan
+- [x] Graph view (force layout, drag, pan, pinch/wheel zoom, papers/tags/unlinked toggles) and local graph
+- [x] Quick switcher (Ctrl/Cmd+O or search icon), global search includes vault notes
+- [x] Export as an Obsidian vault (.zip), optionally with PDFs; links rewritten to exported file names
+- [x] Syncs via `vault_notes` (migration 0006), skipped until that SQL is run
+- [x] Tests: 16 unit tests, 5 RLS checks, 24 browser checks (scripts/e2e-vault.mjs)
+- [ ] Not built: plugins, Canvas, live-preview editing (source + reading modes instead), note folders

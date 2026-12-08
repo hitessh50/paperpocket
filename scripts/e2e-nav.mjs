@@ -32,7 +32,7 @@ try {
   // Slow network: every request takes 2.5 s
   const cdp = await page.createCDPSession();
   await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 2500, downloadThroughput: 200000, uploadThroughput: 50000 });
-  for (const [label, path] of [["Notes", "/notes"], ["Search", "/search"]]) {
+  for (const [label, path] of [["Notes", "/vault"], ["Search", "/search"]]) {
     const b = await navBox(label);
     await page.touchscreen.tap(b.x, b.y);
     await sleep(250);
@@ -60,7 +60,7 @@ try {
   const b = await navBox("Notes");
   const t0 = Date.now();
   await page.touchscreen.tap(b.x, b.y);
-  const recovered = await page.waitForFunction(() => location.pathname === "/notes" && document.querySelector("h1")?.textContent === "Notes", { timeout: 15000 }).then(() => true, () => false);
+  const recovered = await page.waitForFunction(() => location.pathname === "/vault" && document.querySelector("h1")?.textContent === "Notes", { timeout: 15000 }).then(() => true, () => false);
   check(`stuck navigation recovers by itself (${Date.now() - t0} ms)`, recovered);
 } catch (e) {
   results.push(`FAIL  exception: ${e.message}`);

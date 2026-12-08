@@ -6,7 +6,7 @@ import { storagePathFor } from "./papers";
 import { emitChange, enqueue, putRows } from "./write";
 import Dexie from "dexie";
 
-const TABLES: SyncTable[] = ["papers", "tags", "collections", "paper_texts", "notes", "highlights", "bookmarks", "paper_tags", "collection_papers", "reading_plan"];
+const TABLES: SyncTable[] = ["papers", "tags", "collections", "paper_texts", "notes", "highlights", "bookmarks", "paper_tags", "collection_papers", "reading_plan", "vault_notes"];
 
 /** Count papers in the device-only library (from before Supabase was connected). */
 export async function localLibrarySize(): Promise<number> {

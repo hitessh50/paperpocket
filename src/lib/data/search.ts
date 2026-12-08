@@ -1,7 +1,7 @@
 "use client";
 import { db } from "../db/local";
 import { findRanges } from "../pdf/textmatch";
-import type { Highlight, Note, Paper } from "../types";
+import type { Highlight, Note, Paper, VaultNote } from "../types";
 import { alive } from "./write";
 
 export interface PaperHit {
@@ -22,6 +22,7 @@ export interface SearchResults {
   notes: { note: Note; paper: Paper | null }[];
   highlights: { highlight: Highlight; paper: Paper | null }[];
   passages: PassageHit[];
+  vault: { note: VaultNote; snippet: string }[];
 }
 
 const norm = (s: string | null | undefined) => (s ?? "").toLowerCase();
@@ -42,7 +43,7 @@ const containsAll = (hay: string, ts: string[]) => ts.every((t) => hay.includes(
  */
 export async function searchAll(query: string): Promise<SearchResults> {
   const ts = terms(query);
-  const empty: SearchResults = { papers: [], notes: [], highlights: [], passages: [] };
+  const empty: SearchResults = { papers: [], notes: [], highlights: [], passages: [], vault: [] };
   if (!ts.length) return empty;
   const d = db();
   const [papers, tags, ptags, notes, highlights, texts] = await Promise.all([
@@ -53,6 +54,7 @@ export async function searchAll(query: string): Promise<SearchResults> {
     d.highlights.toArray(),
     d.paper_texts.toArray(),
   ]);
+  const vaultNotes = (await d.vault_notes.toArray()).filter(alive);
   const live = papers.filter(alive);
   const byId = new Map(live.map((p) => [p.id, p]));
   const tagName = new Map(tags.filter(alive).map((t) => [t.id, t.name]));
@@ -126,5 +128,15 @@ export async function searchAll(query: string): Promise<SearchResults> {
       if (passages.length >= 40) break;
     }
   }
-  return { papers: paperHits, notes: noteHits, highlights: hlHits, passages };
+  const vault = vaultNotes
+    .filter((n) => containsAll(norm(`${n.title} ${n.content}`), ts))
+    .sort((a, b) => Number(containsAll(norm(b.title), ts)) - Number(containsAll(norm(a.title), ts)) || b.updated_at.localeCompare(a.updated_at))
+    .map((note) => {
+      const body = note.content.replace(/\s+/g, " ");
+      const at = norm(body).indexOf(ts[0]);
+      const from = Math.max(0, at - 60);
+      const snippet = at < 0 ? body.slice(0, 140) : (from ? "…" : "") + body.slice(from, from + 160) + (from + 160 < body.length ? "…" : "");
+      return { note, snippet };
+    });
+  return { papers: paperHits, notes: noteHits, highlights: hlHits, passages, vault };
 }

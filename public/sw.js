@@ -18,7 +18,7 @@ const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 const SHARE = "pp-share";
 
-const PAGES = ["/", "/library", "/add", "/notes", "/search", "/settings", "/paper", "/read"];
+const PAGES = ["/", "/library", "/add", "/notes", "/search", "/settings", "/paper", "/read", "/vault", "/vault/note", "/vault/graph"];
 
 self.addEventListener("install", () => {
   self.skipWaiting();

@@ -14,4 +14,7 @@ export const routes = {
     return `/read?${q.toString()}`;
   },
   collection: (id: string) => `/library?collection=${encodeURIComponent(id)}`,
+  vault: "/vault",
+  vaultNote: (id: string) => `/vault/note?id=${encodeURIComponent(id)}`,
+  vaultGraph: (focus?: string) => (focus ? `/vault/graph?focus=${encodeURIComponent(focus)}` : "/vault/graph"),
 };

@@ -13,6 +13,7 @@ import { Input, inputClass } from "@/components/ui/Input";
 import { Chip, EmptyState, Spinner } from "@/components/ui/misc";
 import { Sheet } from "@/components/ui/Sheet";
 import { cn } from "@/components/ui/cn";
+import { NotesTabs } from "@/components/vault/NotesTabs";
 
 type Kind = "all" | "notebooks" | "thoughts" | "highlights" | "ai";
 type Item = { kind: "note"; at: string; note: Note } | { kind: "hl"; at: string; hl: Highlight };
@@ -100,12 +101,13 @@ export default function NotesPage() {
       <header className="mb-5 flex items-end justify-between gap-3">
         <div>
           <h1 className="font-serif text-[2rem] leading-tight font-medium tracking-tight">Notes</h1>
-          <p className="mt-1 text-[13px] text-ink-3">Every thought, highlight and notebook across your library</p>
+          <p className="mt-1 text-[13px] text-ink-3">Every thought, highlight and notebook from your papers</p>
         </div>
         <Button variant="subtle" onClick={() => setNoteSheet({ note: null })}>
           <Plus size={16} /> Thought
         </Button>
       </header>
+      <NotesTabs active="papers" />
 
       <div className="relative mb-3">
         <Search size={16} className="absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3" />

@@ -4,6 +4,7 @@ import { Cloud, FileText, HardDrive, LogOut, RefreshCw, Upload } from "lucide-re
 import { APP_NAME, CLOUD_ENABLED } from "@/lib/config";
 import { cachedFilesSummary, clearCachedPdfs } from "@/lib/data/files";
 import { exportMarkdown } from "@/lib/data/export";
+import { ObsidianExportButtons } from "@/components/vault/ObsidianExportButtons";
 import { BackupControls } from "@/components/settings/BackupControls";
 import { importLocalLibrary, localLibrarySize } from "@/lib/data/migrate";
 import { usePendingOutbox } from "@/lib/data/hooks";
@@ -162,9 +163,16 @@ export default function SettingsPage() {
 
       <Section title="Export">
         <p className="mb-4 text-sm text-ink-2">All your notes, thoughts, highlights and AI answers as one readable file.</p>
-        <Button size="sm" onClick={() => void exportMarkdown()}>
-          <FileText size={14} /> Notes as Markdown
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" onClick={() => void exportMarkdown()}>
+            <FileText size={14} /> Notes as Markdown
+          </Button>
+          <ObsidianExportButtons />
+        </div>
+        <p className="mt-3 text-[12.5px] text-ink-3">
+          The Obsidian vault is a .zip: unzip it and choose &ldquo;Open folder as vault&rdquo; in Obsidian. Your vault notes,
+          daily notes and one note per paper (details, notebook, highlights, AI answers) keep their [[links]].
+        </p>
       </Section>
 
       <p className="pt-4 text-center text-[12px] text-ink-3">

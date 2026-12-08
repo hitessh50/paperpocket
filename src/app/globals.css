@@ -467,3 +467,91 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .nav-progress { animation: none; width: 100%; opacity: 0.6; }
 }
+
+/* ---------------------------------------------------------------------------
+   Vault (Obsidian-style notes)
+   --------------------------------------------------------------------------- */
+.vault-prose .wikilink {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  font-weight: 500;
+}
+.vault-prose .wikilink.is-missing {
+  color: var(--ink-3);
+  border-bottom: 1px dashed var(--line-strong);
+}
+.vault-prose .wikilink-embed {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0.4em 0;
+  padding: 0.7em 0.9em;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+.vault-prose .wl-kind {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.vault-prose .wl-title {
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+.vault-prose .vault-tag {
+  display: inline-block;
+  padding: 0 0.45em;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.8em;
+  text-decoration: none;
+  line-height: 1.6;
+}
+.vault-prose li:has(> input[type="checkbox"]) {
+  list-style: none;
+  margin-left: -1.3em;
+}
+.vault-prose input[type="checkbox"] {
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 0.45em;
+  vertical-align: -0.12em;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.vault-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+.vault-prose th,
+.vault-prose td {
+  border: 1px solid var(--line);
+  padding: 0.35em 0.6em;
+  text-align: left;
+}
+.vault-prose th {
+  background: var(--surface-2);
+}
+.vault-prose img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+.vault-source {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
+  tab-size: 2;
+}
+/* The writing surface is the focus: no outline around it (like Obsidian). */
+.vault-source:focus-visible,
+.vault-title:focus-visible {
+  outline: none;
+}

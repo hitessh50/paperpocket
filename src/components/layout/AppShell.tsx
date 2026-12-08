@@ -11,11 +11,12 @@ import { SyncBadge } from "./SyncBadge";
 import { Logo } from "./Logo";
 import { AiReturnBanner } from "@/components/ai/AiReturnBanner";
 import { PlanButton } from "@/components/plan/PlanButton";
+import { QuickSwitcher } from "@/components/vault/QuickSwitcher";
 
 const items = [
   { href: routes.home, label: "Home", icon: Home },
   { href: routes.library, label: "Library", icon: Library },
-  { href: routes.notes, label: "Notes", icon: NotebookPen },
+  { href: routes.vault, label: "Notes", icon: NotebookPen },
   { href: routes.search, label: "Search", icon: Search },
 ];
 
@@ -60,7 +61,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       </>
     );
   const shown = target ?? path;
-  const isActive = (href: string) => (href === "/" ? shown === "/" : shown.startsWith(href));
+  const isActive = (href: string) =>
+    href === "/" ? shown === "/" : shown.startsWith(href) || (href === routes.vault && shown.startsWith(routes.notes));
 
   return (
     <div className="min-h-dvh md:flex">
@@ -112,8 +114,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <main className="min-w-0 flex-1 pb-[calc(9rem+env(safe-area-inset-bottom))] md:pb-24">{children}</main>
-      {!path.startsWith("/add") && <PlanButton />}
+      {!path.startsWith("/add") && !path.startsWith("/vault/graph") && <PlanButton />}
       <AiReturnBanner />
+      <QuickSwitcher />
 
       {/* Mobile bottom navigation */}
       <nav

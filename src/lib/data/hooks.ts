@@ -221,3 +221,7 @@ export function useReadingOnDay(day: string): Map<string, number> | undefined {
     return new Map(rows.map((r) => [r.paper_id, r.seconds]));
   }, [day]);
 }
+
+export function useVaultNotes(): import("../types").VaultNote[] | undefined {
+  return useLiveQuery(async () => (await db().vault_notes.toArray()).filter(alive), []);
+}
