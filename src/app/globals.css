@@ -312,6 +312,30 @@ body {
   background: #f4ecd8;
 }
 
+/* Notebook mode: the paper laid on ruled notebook paper, with a red margin rule. */
+.nb-sheet {
+  background-color: #fdfdfb;
+  background-image:
+    linear-gradient(to right, transparent calc(var(--nb-left) - 12px), #efb4b4 calc(var(--nb-left) - 12px), #efb4b4 calc(var(--nb-left) - 10px), transparent calc(var(--nb-left) - 10px)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--nb-line) - 1px), #d9e3ee calc(var(--nb-line) - 1px), #d9e3ee var(--nb-line));
+}
+.nb-sheet .pdf-page {
+  margin: 0 0 0 var(--nb-left);
+}
+.reader-dark .nb-sheet {
+  background-color: #151817;
+  background-image:
+    linear-gradient(to right, transparent calc(var(--nb-left) - 12px), #6d3434 calc(var(--nb-left) - 12px), #6d3434 calc(var(--nb-left) - 10px), transparent calc(var(--nb-left) - 10px)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--nb-line) - 1px), #26302c calc(var(--nb-line) - 1px), #26302c var(--nb-line));
+}
+.reader-sepia .nb-sheet {
+  background-color: #f7f0de;
+}
+/* Ink is written in dark colours; in dark mode show it the way pages are shown. */
+.ink-dark {
+  filter: invert(0.88) hue-rotate(180deg);
+}
+
 .hl-layer {
   position: absolute;
   inset: 0;

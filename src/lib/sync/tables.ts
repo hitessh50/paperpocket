@@ -28,6 +28,7 @@ export const TABLES: Record<SyncTable, TableSpec> = {
   collection_papers: { keys: ["collection_id", "paper_id"] },
   reading_plan: { keys: ["id"], optional: true },
   vault_notes: { keys: ["id"], optional: true },
+  ink_pages: { keys: ["id"], optional: true },
 };
 
 /** Parents before children so foreign keys are always satisfied. */
@@ -43,6 +44,7 @@ export const PUSH_ORDER: SyncTable[] = [
   "collection_papers",
   "reading_plan",
   "vault_notes",
+  "ink_pages",
 ];
 
 /** True when the server says a table doesn't exist (its migration hasn't been applied). */

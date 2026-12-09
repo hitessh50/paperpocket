@@ -9,11 +9,14 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
+  type RefObject,
 } from "react";
 import { loadPdfjs, type PDFDocumentProxy } from "@/lib/pdf/pdfjs";
 import { clientRectsToNorm, findTextRects } from "@/lib/pdf/textmatch";
 import type { Highlight, NormRect } from "@/lib/types";
 import { cn } from "@/components/ui/cn";
+import type { InkGeometry } from "./ink/InkOverlay";
 
 export interface SelectionInfo {
   page: number;
@@ -43,6 +46,10 @@ interface Props {
   onHighlightTap: (id: string) => void;
   onTap: () => void;
   onScrollDir: (dir: "up" | "down") => void;
+  /** Notebook layout: pages on lined paper with a writing margin to their right. */
+  notebook?: boolean;
+  /** Drawn over the pages (the ink layer), given where every page sits. */
+  renderOverlay?: (geo: InkGeometry, scroller: RefObject<HTMLDivElement | null>) => ReactNode;
 }
 
 interface Size {
@@ -56,9 +63,13 @@ const PAD_BOTTOM = 120;
 const MAX_CANVAS_PIXELS = 12_000_000;
 export const ZOOM_MIN = 0.6;
 export const ZOOM_MAX = 4;
+/** Notebook mode: space left of the page (with the red margin rule). */
+const NB_LEFT = 44;
+/** Notebook mode: one ruled line every this many PDF points. */
+const NB_LINE_PT = 26;
 
 export const PdfView = forwardRef<ViewerHandle, Props>(function PdfView(props, ref) {
-  const { doc, highlights, aiHighlightIds, zoom, onZoom, initialPage, initialOffset, onPosition, onSelection, onHighlightTap, onTap, onScrollDir } =
+  const { doc, highlights, aiHighlightIds, zoom, onZoom, initialPage, initialOffset, onPosition, onSelection, onHighlightTap, onTap, onScrollDir, notebook = false, renderOverlay } =
     props;
   const scroller = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -101,10 +112,19 @@ export const PdfView = forwardRef<ViewerHandle, Props>(function PdfView(props, r
   const baseScale = useMemo(() => {
     if (!sizes || !width) return 1;
     const maxW = Math.max(...sizes.map((s) => s.w));
+    if (notebook) {
+      // Wide screens: page on the left, lined writing space on the right.
+      // Phones: page fits the screen; the writing margin is a swipe to the right.
+      const avail = width >= 900 ? Math.min((width - NB_LEFT) * 0.64, 880) : width - NB_LEFT - 8;
+      return avail / maxW;
+    }
     const avail = Math.min(width - (width < 640 ? 12 : 48), 880);
     return avail / maxW;
-  }, [sizes, width]);
+  }, [sizes, width, notebook]);
   const scale = baseScale * zoom;
+  const maxPageW = sizes ? Math.max(...sizes.map((s) => s.w)) * scale : 0;
+  /** Notebook mode: full width of the lined sheet. */
+  const sheetWidth = Math.max(width, NB_LEFT + maxPageW + Math.max(maxPageW * 0.6, 260));
 
   const tops = useMemo(() => {
     if (!sizes) return [];
@@ -118,6 +138,20 @@ export const PdfView = forwardRef<ViewerHandle, Props>(function PdfView(props, r
     return t;
   }, [sizes, scale]);
   const totalHeight = tops.length ? tops[tops.length - 1] + PAD_BOTTOM : 0;
+
+  const geo = useMemo<InkGeometry>(
+    () => ({
+      scale,
+      tops,
+      heights: (sizes ?? []).map((s) => s.h * scale),
+      pageLeft: (i) => {
+        if (notebook) return NB_LEFT;
+        const w = (sizes?.[i]?.w ?? 0) * scale;
+        return (Math.max(w + 24, width) - w) / 2;
+      },
+    }),
+    [scale, tops, sizes, notebook, width],
+  );
 
   const scrollToPos = useCallback(
     (page: number, offset: number, smooth = false) => {
@@ -309,6 +343,7 @@ export const PdfView = forwardRef<ViewerHandle, Props>(function PdfView(props, r
       }
       // Double-tap: zoom in to 2× at that point, or back to fit width.
       if (!tapStart || Date.now() - tapStart.t > 300) return;
+      if ((e.target as HTMLElement)?.closest?.("[data-ink=active]")) return; // writing, not zooming
       const now = Date.now();
       const { x, y } = tapStart;
       tapStart = null;
@@ -358,15 +393,31 @@ export const PdfView = forwardRef<ViewerHandle, Props>(function PdfView(props, r
         if (document.getSelection()?.isCollapsed) onTap();
       }}
     >
+      {sizes && renderOverlay?.(geo, scroller)}
       {!sizes ? null : (
-        <div ref={inner} style={{ height: totalHeight, position: "relative", minWidth: "100%" }} className="will-change-transform">
+        <div
+          ref={inner}
+          style={{
+            height: totalHeight,
+            position: "relative",
+            minWidth: "100%",
+            ...(notebook
+              ? {
+                  width: sheetWidth,
+                  ["--nb-left" as string]: `${NB_LEFT}px`,
+                  ["--nb-line" as string]: `${Math.max(10, NB_LINE_PT * scale)}px`,
+                }
+              : {}),
+          }}
+          className={cn("will-change-transform", notebook && "nb-sheet")}
+        >
           {sizes.map((s, i) => {
             const n = i + 1;
             const w = s.w * scale;
             return (
               <div
                 key={n}
-                style={{ position: "absolute", top: tops[i], left: 0, right: 0, width: Math.max(w + 24, width) }}
+                style={{ position: "absolute", top: tops[i], left: 0, right: 0, width: notebook ? sheetWidth : Math.max(w + 24, width) }}
               >
                 <PageView
                   doc={doc}

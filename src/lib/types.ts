@@ -117,6 +117,30 @@ export interface PlanItem extends SyncedRow {
  * A page in the vault (Obsidian-style): a titled Markdown note that can link
  * to other notes and to papers with [[Title]] and carry #tags.
  */
+export type InkTool = "pen" | "pencil" | "highlighter";
+
+/** One handwritten stroke on a page of a paper (notebook mode in the reader). */
+export interface InkStroke {
+  id: string;
+  tool: InkTool;
+  color: string;
+  /** Line width in PDF points. */
+  width: number;
+  /**
+   * Flat [x, y, x, y, …] in PDF points from the page's top-left corner.
+   * Points may lie outside the page: that's ink in the notebook margin.
+   */
+  pts: number[];
+}
+
+/** All the ink on one page of one paper. */
+export interface InkPage extends SyncedRow {
+  id: string;
+  paper_id: string;
+  page_number: number;
+  strokes: InkStroke[];
+}
+
 export interface VaultNote extends SyncedRow {
   id: string;
   title: string;
@@ -189,4 +213,5 @@ export type SyncTable =
   | "paper_tags"
   | "collection_papers"
   | "reading_plan"
-  | "vault_notes";
+  | "vault_notes"
+  | "ink_pages";

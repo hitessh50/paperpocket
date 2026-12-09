@@ -9,6 +9,7 @@ import {
   FileText,
   ListTree,
   Minus,
+  NotebookPen,
   PenLine,
   Plus,
   Search,
@@ -35,6 +36,9 @@ import { cn } from "@/components/ui/cn";
 import { PdfView, ZOOM_MAX, ZOOM_MIN, type SelectionInfo, type ViewerHandle } from "./PdfView";
 import { PageJumpSheet, ReaderPanel, SearchSheet, SelectionBar, type PanelTab } from "./ReaderChrome";
 import { ReflowView } from "./ReflowView";
+import { InkOverlay, type InkSelection } from "./ink/InkOverlay";
+import { InkToolbar } from "./ink/InkToolbar";
+import { useInk, useInkTools } from "./ink/useInk";
 import { useReaderPrefs, type ReaderTheme } from "./prefs";
 
 export function Reader({ id, startPage, highlightId }: { id: string; startPage: number | null; highlightId: string | null }) {
@@ -63,6 +67,10 @@ export function Reader({ id, startPage, highlightId }: { id: string; startPage: 
   const [searchOpen, setSearchOpen] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
   const [displayOpen, setDisplayOpen] = useState(false);
+  const [notebook, setNotebook] = useState(false);
+  const [inkSel, setInkSel] = useState<InkSelection | null>(null);
+  const ink = useInk(id);
+  const inkTools = useInkTools();
   const [quickNote, setQuickNote] = useState<{ note: Note | null } | null>(null);
   const [hlOpen, setHlOpen] = useState<{ id: string; focus: boolean } | null>(null);
   const [ask, setAsk] = useState<{
@@ -182,6 +190,40 @@ export function Reader({ id, startPage, highlightId }: { id: string; startPage: 
   const onHighlightTap = useCallback((hid: string) => setHlOpen({ id: hid, focus: false }), []);
   const onZoom = useCallback((z: number) => setPrefs({ zoom: Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)) }), [setPrefs]);
 
+  const deleteInkSelection = useCallback(() => {
+    if (!inkSel) return;
+    const changes = new Map([...inkSel].map(([p, ids]) => [p, (ink.pages.get(p) ?? []).filter((s) => !ids.has(s.id))]));
+    ink.commit(changes);
+    setInkSel(null);
+  }, [inkSel, ink]);
+
+  // Notebook mode keyboard: undo/redo, delete the lassoed ink.
+  useEffect(() => {
+    if (!notebook) return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest?.("input, textarea, [contenteditable=true]")) return;
+      const k = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && k === "z" && !e.shiftKey) ink.undo();
+      else if ((e.ctrlKey || e.metaKey) && (k === "y" || (k === "z" && e.shiftKey))) ink.redo();
+      else if ((k === "delete" || k === "backspace") && inkSel) deleteInkSelection();
+      else return;
+      e.preventDefault();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [notebook, ink, inkSel, deleteInkSelection]);
+
+  function openNotebook() {
+    if (prefs.mode === "text") {
+      setStart({ page, offset: 0 });
+      setPrefs({ mode: "pdf" });
+    }
+    if (inkTools.mode === "select") inkTools.setMode("pen");
+    setChrome(true);
+    setNotebook(true);
+  }
+
   async function highlight(color: HighlightColor, thenNote = false) {
     if (!selection) return;
     const h = await createHighlight({
@@ -284,6 +326,13 @@ export function Reader({ id, startPage, highlightId }: { id: string; startPage: 
           >
             <BookmarkIcon size={19} className={isBookmarked ? "fill-current" : ""} />
           </IconButton>
+          <IconButton
+            label={notebook ? "Close notebook" : "Notebook: write on the paper"}
+            active={notebook}
+            onClick={() => (notebook ? setNotebook(false) : openNotebook())}
+          >
+            <NotebookPen size={19} />
+          </IconButton>
           <IconButton label="Display settings" onClick={() => setDisplayOpen(true)}>
             <CaseSensitive size={21} />
           </IconButton>
@@ -349,9 +398,36 @@ export function Reader({ id, startPage, highlightId }: { id: string; startPage: 
             onHighlightTap={onHighlightTap}
             onTap={onTap}
             onScrollDir={onScrollDir}
+            notebook={notebook}
+            renderOverlay={(geo, scroller) => (
+              <InkOverlay
+                scroller={scroller}
+                geo={geo}
+                store={ink}
+                tools={inkTools}
+                active={notebook}
+                dark={theme === "dark"}
+                selection={inkSel}
+                onSelection={setInkSel}
+              />
+            )}
           />
         )}
       </div>
+
+      {notebook && (
+        <InkToolbar
+          tools={inkTools}
+          store={ink}
+          hasSelection={!!inkSel}
+          onDeleteSelection={deleteInkSelection}
+          onClose={() => setNotebook(false)}
+          className={cn(
+            "fixed left-1/2 z-40 -translate-x-1/2 transition-[top] duration-300",
+            chrome ? "top-[calc(env(safe-area-inset-top)+64px)]" : "top-[calc(env(safe-area-inset-top)+8px)]",
+          )}
+        />
+      )}
 
       {/* Bottom bar */}
       <div
@@ -360,7 +436,18 @@ export function Reader({ id, startPage, highlightId }: { id: string; startPage: 
           !chrome && "translate-y-4 opacity-0",
         )}
       >
-        <div className="w-12" />
+        {notebook ? (
+          <div className="w-12" />
+        ) : (
+          <button
+            onClick={openNotebook}
+            className="pointer-events-auto grid h-12 w-12 place-items-center rounded-2xl border border-line bg-surface/95 text-accent shadow-pop backdrop-blur transition active:scale-95"
+            aria-label="Open notebook"
+            title="Notebook: write and draw on the paper"
+          >
+            <NotebookPen size={20} />
+          </button>
+        )}
         <div className="pointer-events-auto flex flex-col items-center gap-2">
           {nearEnd && (
             <button
